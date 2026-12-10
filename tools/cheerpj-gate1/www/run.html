@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script></head>
+<body><pre id="console"></pre><div id="disp" style="width:854px;height:480px"></div>
+<script>
+const q = new URLSearchParams(location.search);
+window.__log = []; const L = (...m) => { const s = m.join(' '); window.__log.push(s); console.log('[harness] ' + s); };
+(async () => {
+  try {
+    const t0 = performance.now();
+    await cheerpjInit({ version: +(q.get('v')||25), javaProperties: JSON.parse(q.get('props')||'[]'), enableDebug: q.has('debug'), wasmGC: q.has('wasmgc'), natives: {
+      async Java_BProbe_jsAdd(lib, a, b) { return a + b; },
+      async Java_BProbe_jsCallPtr(lib, fn, arg) { return BigInt(fn) * 1000n + BigInt(arg); } } });
+    L('init ms', Math.round(performance.now()-t0));
+    if (q.has('display')) cheerpjCreateDisplay(-1, -1, document.getElementById('disp'));
+    const args = JSON.parse(q.get('args')||'[]');
+    const t1 = performance.now();
+    const code = await cheerpjRunMain(q.get('main'), q.get('cp'), ...args);
+    L('exit', code, 'ms', Math.round(performance.now()-t1));
+  } catch (e) { L('JSERROR', e && (e.stack || e)); }
+  window.__done = true;
+})();
+</script></body></html>

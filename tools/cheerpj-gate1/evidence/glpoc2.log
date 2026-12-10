@@ -1,0 +1,25 @@
+elapsed=15.5s done=true peakJsHeapMB=51
+---- console ----
+LONG in=5 out=6 OK
+LONG in=1099511627776 out=1099511627777 OK
+LONG in=9007199254740993 out=9007199254740994 OK
+LONG in=-2 out=-1 OK
+LONG in=9223372036854775807 out=9223372036854775808 MISMATCH
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::allocateMemory has been called by GLPoc (file:/app/glpoc.jar)
+WARNING: Please consider reporting this to the maintainers of class GLPoc
+WARNING: sun.misc.Unsafe::allocateMemory will be removed in a future release
+PTR js read cafebabe OK
+PTR java read after js write 13579bdf OK
+GL init=1
+GL program=1
+GL buffer=1
+GL pixel(126,100) rgba=81,77,97,255 RENDERED
+GL corner pixel rgba=26,26,38,255 (expect clear colour 25,25,38)
+GL nop x20000 ms=2928 per-call-us=146.421 s=0
+GL nop x20000 ms=2991 per-call-us=149.569 s=0
+EMPTY native x100000 per-call-us=11.454
+EMPTY native x100000 per-call-us=9.809
+GL draw x2000 ms=128
+GLPOC_DONE
+

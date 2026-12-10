@@ -1,0 +1,3 @@
+trace run #2 (LogLoad, 18:56): browser main thread blocked; page.evaluate never returned; killed after Thu Dec 10 19:10:22 UTC 2026
+trace4: bootStrap reached class 4921 (net.minecraft.server.LoggedPrintStream, from Bootstrap.wrapStreams) at t=184s; no further output or checkpoint for 10+ min; page still responsive (evaluate OK). Stopped at 19:21Z
+native2: loadJNA hung >600s (log4j workaround active). 19:38Z

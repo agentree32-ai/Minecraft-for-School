@@ -1,0 +1,120 @@
+elapsed=34.4s done=true peakJsHeapMB=48
+---- console ----
+>> init:org.lwjgl.system.Library
+[LWJGL] Version: 3.4.3+4
+	 OS: Linux v1.0
+	JRE: Linux cheerpj 25.0.5.0.3-internal
+	JVM: CheerpJ vnull by Leaning Technologies Ltd
+[LWJGL] Loading JNI library: lwjgl
+	Module: org.lwjgl
+	linux/x86/org/lwjgl/lwjgl.js not found in java.library.path=/app/natives
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.lwjgl.system.Library$$Lambda in an unnamed module (file:/app/mc/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl
+	Loaded from java.library.path: /app/natives/lwjgl.js
+<< OK ms=2038
+>> init:org.lwjgl.system.MemoryUtil
+<< FAIL ms=44
+   type=java.lang.UnsatisfiedLinkError
+   msg=Java_org_lwjgl_system_MemoryAccessJNI_malloc
+   frames=8
+     at org.lwjgl.system.MemoryAccessJNI.<clinit>(Unknown Source)
+     at org.lwjgl.system.Pointer.<clinit>(Unknown Source)
+     at org.lwjgl.system.MemoryUtil.getMemoryBackendSuffix(Unknown Source)
+     at org.lwjgl.system.MemoryBackend.getDefaultInstance(Unknown Source)
+     at org.lwjgl.system.MemoryUtil.createBackend(Unknown Source)
+     at org.lwjgl.system.MemoryUtil.<clinit>(Unknown Source)
+     at java.lang.Class.forName(Unknown Source)
+     at Steps.main(Unknown Source)
+>> call:org.lwjgl.system.MemoryUtil#getAllocator
+<< FAIL ms=7
+   type=java.lang.NoClassDefFoundError
+   msg=Could not initialize class org/lwjgl/system/MemoryUtil
+   frames=0
+>> init:org.lwjgl.sdl.SDL
+[LWJGL] Loading library: SDL3
+	Module: org.lwjgl.sdl
+	SDL3.js not found in java.library.path=/app/natives
+<< FAIL ms=51
+   type=java.lang.NoClassDefFoundError
+   msg=Could not initialize class org/lwjgl/system/MemoryUtil
+   frames=0
+>> init:org.lwjgl.opengl.GL
+[LWJGL] Loading JNI library: lwjgl_opengl
+	Module: org.lwjgl.opengl
+	linux/x86/org/lwjgl/opengl/lwjgl_opengl.js not found in java.library.path=/app/natives
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl_opengl
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl_opengl
+	Loaded from java.library.path: /app/natives/lwjgl_opengl.js
+[LWJGL] Loading library: libGLX.so.0
+	Module: org.lwjgl.opengl
+[LWJGL] Loading library: libGL.so.1
+	Module: org.lwjgl.opengl
+[LWJGL] Loading library: libGL.so
+	Module: org.lwjgl.opengl
+[LWJGL] [GL] Failed to initialize context management based on native OpenGL platform API
+[LWJGL] Loading library: libEGL.so.1
+	Module: org.lwjgl.opengl
+[LWJGL] [GL] Failed to initialize context management based on EGL
+[LWJGL] Loading library: libOSMesa.so.8
+	Module: org.lwjgl.opengl
+[LWJGL] Loading library: libOSMesa.so.6
+	Module: org.lwjgl.opengl
+[LWJGL] Loading library: libOSMesa.so
+	Module: org.lwjgl.opengl
+[LWJGL] [GL] Failed to initialize context management based on OSMesa
+<< FAIL ms=192
+   type=java.lang.ExceptionInInitializerError
+   msg=null
+   frames=0
+   caused by:
+   type=java.lang.IllegalStateException
+   msg=There is no OpenGL context management API available.
+   frames=4
+     at org.lwjgl.opengl.GL.create(Unknown Source)
+     at org.lwjgl.opengl.GL.<clinit>(Unknown Source)
+     at java.lang.Class.forName(Unknown Source)
+     at Steps.main(Unknown Source)
+>> init:org.lwjgl.stb.LibSTB
+[LWJGL] Loading JNI library: lwjgl_stb
+	Module: org.lwjgl.stb
+	linux/x86/org/lwjgl/stb/lwjgl_stb.js not found in java.library.path=/app/natives
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl_stb
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl_stb
+	Loaded from java.library.path: /app/natives/lwjgl_stb.js
+[LWJGL] Warning: Failed to instantiate memory allocator: org.lwjgl.system.mimalloc.mimalloc$Allocator
+[LWJGL] Warning: Failed to instantiate memory allocator: org.lwjgl.system.rpmalloc.RPmalloc$Allocator
+[LWJGL] MemoryUtil allocator: org.lwjgl.system.jemalloc.JEmalloc$Allocator
+[LWJGL] Loading library: jemalloc
+	Module: org.lwjgl.jemalloc
+	jemalloc.js not found in java.library.path=/app/natives
+<< FAIL ms=94
+   type=java.lang.NoClassDefFoundError
+   msg=Could not initialize class org/lwjgl/system/MemoryUtil
+   frames=0
+>> init:org.lwjgl.util.shaderc.Shaderc
+[LWJGL] Loading library: shaderc
+	Module: org.lwjgl.shaderc
+	shaderc.js not found in java.library.path=/app/natives
+<< FAIL ms=18
+   type=java.lang.NoClassDefFoundError
+   msg=Could not initialize class org/lwjgl/system/MemoryUtil
+   frames=0
+>> init:org.lwjgl.util.spvc.Spvc
+[LWJGL] Loading library: spirv-cross
+	Module: org.lwjgl.spvc
+	spirv-cross.js not found in java.library.path=/app/natives
+<< FAIL ms=24
+   type=java.lang.NoClassDefFoundError
+   msg=Could not initialize class org/lwjgl/system/MemoryUtil
+   frames=0
+>> call:com.mojang.blaze3d.platform.NativeLibrariesBootstrap#configureLWJGLLibraryPath
+~~ SAMPLE 1 t=3244ms state=NEW depth=0 (same)
+~~ MAIN THREAD DEAD
+<< OK ms=20431
+STEPS_DONE ms=23069
+

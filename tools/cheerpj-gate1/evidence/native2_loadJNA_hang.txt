@@ -1,0 +1,4 @@
+# t=605.1s done=false jsHeapMB=51 peakMB=51
+>> call:com.mojang.blaze3d.platform.NativeLibrariesBootstrap#loadJNA
+~~ SAMPLE 1 t=3095ms state=NEW depth=0 (same)
+~~ MAIN THREAD DEAD

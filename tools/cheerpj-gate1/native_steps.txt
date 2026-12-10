@@ -1,0 +1,13 @@
+call:com.mojang.blaze3d.platform.NativeLibrariesBootstrap#loadJNA
+init:com.sun.jna.Native
+call:com.mojang.blaze3d.platform.NativeLibrariesBootstrap#configureLWJGLLibraryPath
+init:org.lwjgl.system.Platform
+init:org.lwjgl.system.Library
+init:org.lwjgl.system.MemoryUtil
+init:org.lwjgl.sdl.SDL
+init:org.lwjgl.opengl.GL
+init:org.lwjgl.openal.AL
+init:org.lwjgl.stb.LibSTB
+init:org.lwjgl.util.freetype.FreeType
+init:org.lwjgl.util.shaderc.Shaderc
+init:org.lwjgl.util.spvc.Spvc

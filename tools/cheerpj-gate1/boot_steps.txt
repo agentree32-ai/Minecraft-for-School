@@ -1,0 +1,12 @@
+call:net.minecraft.SharedConstants#tryDetectVersion
+init:com.mojang.serialization.codecs.RecordCodecBuilder
+init:net.minecraft.resources.Identifier
+init:net.minecraft.core.registries.Registries
+init:net.minecraft.network.chat.Component
+init:net.minecraft.sounds.SoundEvents
+init:net.minecraft.world.level.block.state.BlockBehaviour
+init:net.minecraft.world.level.block.Blocks
+init:net.minecraft.world.item.Items
+init:net.minecraft.world.entity.EntityTypes
+init:net.minecraft.core.registries.BuiltInRegistries
+call:net.minecraft.server.Bootstrap#bootStrap

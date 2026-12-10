@@ -1,0 +1,16 @@
+[1.1s] log: [harness] init ms 864
+[1.5s] log: CheerpJ runtime ready
+[7.6s] log: Class is loaded, main is starting
+[136.8s] log: [harness] exit 0 ms 135787
+---- #console ----
+os.name=Linux os.arch=cheerpj java.library.path=null
+Main.<clinit> ok ms=17400
+>> STAGE tryDetectVersion
+<< OK tryDetectVersion ms=21007
+>> STAGE Bootstrap.bootStrap
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/app/mc/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Exception in thread "main" 
+---- mem 391MB JS heap elapsed 137.766s

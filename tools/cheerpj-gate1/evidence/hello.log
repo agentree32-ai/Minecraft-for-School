@@ -1,0 +1,12 @@
+[1.2s] log: [harness] init ms 857
+[1.7s] log: CheerpJ runtime ready
+[6.1s] log: Class is loaded, main is starting
+[22.2s] log: [harness] exit 0 ms 20958
+---- #console ----
+java.version=25.0.5.0.3-internal record-pattern 3
+cpus=1 maxMem=2048MB
+loop200M ms=8111 827357840561519684
+4x50M threads ms=7345
+HELLO_DONE
+
+---- mem 48MB JS heap elapsed 23.058s

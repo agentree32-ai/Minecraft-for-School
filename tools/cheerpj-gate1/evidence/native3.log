@@ -1,0 +1,95 @@
+elapsed=47.8s done=true peakJsHeapMB=40
+---- console ----
+>> call:com.mojang.blaze3d.platform.NativeLibrariesBootstrap#configureLWJGLLibraryPath
+~~ SAMPLE 1 t=3081ms state=NEW depth=0 (same)
+~~ MAIN THREAD DEAD
+<< OK ms=21367
+>> init:org.lwjgl.system.Platform
+<< OK ms=49
+>> init:org.lwjgl.system.Library
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.lwjgl.system.Library$$Lambda in an unnamed module (file:/app/mc/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl
+[LWJGL] Failed to load a library. Possible solutions:
+	a) Add the directory that contains the shared library to -Djava.library.path or -Dorg.lwjgl.librarypath.
+	b) Add the JAR that contains the shared library to the classpath.
+[LWJGL] Enable debug mode with -Dorg.lwjgl.util.Debug=true for better diagnostics.
+[LWJGL] Enable the SharedLibraryLoader debug mode with -Dorg.lwjgl.util.DebugLoader=true for better diagnostics.
+<< FAIL ms=14872
+   type=java.lang.UnsatisfiedLinkError
+   msg=Failed to locate library: lwjgl.js
+   frames=5
+     at org.lwjgl.system.Library.loadSystem(Unknown Source)
+     at org.lwjgl.system.Library.loadSystem(Unknown Source)
+     at org.lwjgl.system.Library.<clinit>(Unknown Source)
+     at java.lang.Class.forName(Unknown Source)
+     at Steps.main(Unknown Source)
+>> init:org.lwjgl.system.MemoryUtil
+<< FAIL ms=6
+   type=java.lang.UnsatisfiedLinkError
+   msg=Java_org_lwjgl_system_MemoryUtil_ngetPageSize
+   frames=4
+     at org.lwjgl.system.MemoryUtil.getPageSize(Unknown Source)
+     at org.lwjgl.system.MemoryUtil.<clinit>(Unknown Source)
+     at java.lang.Class.forName(Unknown Source)
+     at Steps.main(Unknown Source)
+>> init:org.lwjgl.sdl.SDL
+<< FAIL ms=15
+   type=java.lang.NoClassDefFoundError
+   msg=Could not initialize class org/lwjgl/system/MemoryUtil
+   frames=0
+>> init:org.lwjgl.opengl.GL
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl_opengl
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl_opengl
+[LWJGL] Failed to load a library. Possible solutions:
+	a) Add the directory that contains the shared library to -Djava.library.path or -Dorg.lwjgl.librarypath.
+	b) Add the JAR that contains the shared library to the classpath.
+[LWJGL] Enable debug mode with -Dorg.lwjgl.util.Debug=true for better diagnostics.
+[LWJGL] Enable the SharedLibraryLoader debug mode with -Dorg.lwjgl.util.DebugLoader=true for better diagnostics.
+<< FAIL ms=344
+   type=java.lang.UnsatisfiedLinkError
+   msg=Failed to locate library: lwjgl_opengl.js
+   frames=4
+     at org.lwjgl.system.Library.loadSystem(Unknown Source)
+     at org.lwjgl.opengl.GL.<clinit>(Unknown Source)
+     at java.lang.Class.forName(Unknown Source)
+     at Steps.main(Unknown Source)
+>> init:org.lwjgl.openal.AL
+<< OK ms=4
+>> init:org.lwjgl.stb.LibSTB
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl_stb
+JVM_FindLibraryEntry: JNI_OnLoad_lwjgl_stb
+[LWJGL] Failed to load a library. Possible solutions:
+	a) Add the directory that contains the shared library to -Djava.library.path or -Dorg.lwjgl.librarypath.
+	b) Add the JAR that contains the shared library to the classpath.
+[LWJGL] Enable debug mode with -Dorg.lwjgl.util.Debug=true for better diagnostics.
+[LWJGL] Enable the SharedLibraryLoader debug mode with -Dorg.lwjgl.util.DebugLoader=true for better diagnostics.
+<< FAIL ms=290
+   type=java.lang.UnsatisfiedLinkError
+   msg=Failed to locate library: lwjgl_stb.js
+   frames=4
+     at org.lwjgl.system.Library.loadSystem(Unknown Source)
+     at org.lwjgl.stb.LibSTB.<clinit>(Unknown Source)
+     at java.lang.Class.forName(Unknown Source)
+     at Steps.main(Unknown Source)
+>> init:org.lwjgl.util.freetype.FreeType
+<< FAIL ms=10
+   type=java.lang.NoClassDefFoundError
+   msg=Could not initialize class org/lwjgl/system/MemoryUtil
+   frames=0
+>> init:org.lwjgl.util.shaderc.Shaderc
+<< FAIL ms=12
+   type=java.lang.NoClassDefFoundError
+   msg=Could not initialize class org/lwjgl/system/MemoryUtil
+   frames=0
+>> init:org.lwjgl.util.spvc.Spvc
+<< FAIL ms=11
+   type=java.lang.NoClassDefFoundError
+   msg=Could not initialize class org/lwjgl/system/MemoryUtil
+   frames=0
+STEPS_DONE ms=37110
+

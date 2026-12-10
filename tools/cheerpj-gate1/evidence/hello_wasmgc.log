@@ -1,0 +1,6 @@
+[1.4s] log: [harness] init ms 1081
+[1.8s] log: CheerpJ runtime ready
+[3.3s] PAGEERROR illegal cast
+---- #console ----
+
+---- mem 14MB JS heap elapsed 600.794s

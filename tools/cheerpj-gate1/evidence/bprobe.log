@@ -1,0 +1,16 @@
+elapsed=15.5s done=true peakJsHeapMB=26
+---- console ----
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::allocateMemory has been called by BProbe (file:/app/bprobe.jar)
+WARNING: Please consider reporting this to the maintainers of class BProbe
+WARNING: sun.misc.Unsafe::allocateMemory will be removed in a future release
+UNSAFE alloc addr=10148952 int=12345678 long=1122334455667788 float=3.5
+UNSAFE copyMemory->array first byte=120
+direct ByteBuffer ok cap=16
+UNSAFE_OK
+JSNATIVE add=42
+JSNATIVE callPtr=0
+JSNATIVE_OK
+JSNATIVE 100k calls ms=1081 705082704
+BPROBE_DONE
+

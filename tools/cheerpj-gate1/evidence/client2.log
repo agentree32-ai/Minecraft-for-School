@@ -1,0 +1,16 @@
+[1.5s] log: [harness] init ms 986
+[1.5s] log:               ____ _                              _
+             / ___| |__   ___  ___ _ __ _ __     | |
+            | |   | '_ \ / _ \/ _ \ '__| '_ \ _  | |
+            | |___| | | |  __/  __/ |  | |_) | |_| |
+             \____|_| |_|\___|\___|_|  | .__/ \___/
+                                       |_|
+
+ CHEERPJ COMMUNITY EDITION - FOR PERSONAL AND NON-BUSINESS USE ONLY
+Any other use requires a license: https://cheerpj.com/docs/licensing
+[43.6s] log: [harness] exit 0 ms 42045
+---- #console ----
+EXC java.lang.ClassCastException msg=null
+LAUNCH_RETURN after ms=36853
+
+---- mem 215MB JS heap elapsed 43.588s

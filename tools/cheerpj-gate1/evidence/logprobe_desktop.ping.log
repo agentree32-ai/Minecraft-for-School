@@ -1,0 +1,20 @@
+2026-12-10T19:21:17.451Z [5ms] START LogProbe mode=boot
+2026-12-10T19:21:17.454Z [296ms] >> tryDetectVersion
+2026-12-10T19:21:18.534Z [1376ms] << OK tryDetectVersion
+2026-12-10T19:21:18.535Z [1377ms] >> log4j LogManager.getLogger + error()
+2026-12-10T19:21:18.545Z [1388ms] << OK log4j LogManager.getLogger + error()
+2026-12-10T19:21:18.547Z [1389ms] >> log4j info()
+2026-12-10T19:21:18.548Z [1391ms] << OK log4j info()
+2026-12-10T19:21:18.549Z [1392ms] >> slf4j LogUtils.getLogger().info()
+2026-12-10T19:21:18.551Z [1394ms] << OK slf4j LogUtils.getLogger().info()
+2026-12-10T19:21:18.552Z [1395ms] >> LoggedPrintStream.println
+2026-12-10T19:21:18.556Z [1399ms] << OK LoggedPrintStream.println
+2026-12-10T19:21:18.557Z [1399ms] >> Bootstrap.bootStrap
+2026-12-10T19:21:22.770Z [5611ms] << OK Bootstrap.bootStrap
+2026-12-10T19:21:22.771Z [5614ms] >> println after bootStrap
+2026-12-10T19:21:22.773Z [5616ms] << OK println after bootStrap
+2026-12-10T19:21:22.774Z [5617ms] >> ClientBootstrap.bootstrap
+2026-12-10T19:21:23.040Z [5882ms] << OK ClientBootstrap.bootstrap
+2026-12-10T19:21:23.042Z [5884ms] >> Bootstrap.validate
+2026-12-10T19:21:23.067Z [5910ms] << OK Bootstrap.validate
+2026-12-10T19:21:23.069Z [5911ms] LOGPROBE_DONE

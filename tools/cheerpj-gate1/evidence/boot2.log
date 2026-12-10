@@ -1,0 +1,14 @@
+[1.2s] log: [harness] init ms 828
+[1.6s] log: CheerpJ runtime ready
+[6.4s] log: Class is loaded, main is starting
+[138.0s] log: [harness] exit 0 ms 136801
+---- #console ----
+>> call:net.minecraft.SharedConstants#tryDetectVersion
+<< OK ms=35611
+>> call:net.minecraft.server.Bootstrap#bootStrap
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/app/mc/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+
+---- mem 307MB JS heap elapsed 138.807s

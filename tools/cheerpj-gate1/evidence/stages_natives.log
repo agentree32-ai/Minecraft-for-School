@@ -1,0 +1,15 @@
+[1.3s] log: [harness] init ms 829
+[1.8s] log: CheerpJ runtime ready
+[6.3s] log: Class is loaded, main is starting
+[44.9s] log: [harness] exit 0 ms 43599
+---- #console ----
+os.name=Linux os.arch=cheerpj java.library.path=null
+Main.<clinit> ok ms=16483
+>> STAGE tryDetectVersion
+<< OK tryDetectVersion ms=21038
+>> STAGE NativeLibrariesBootstrap.loadLibraries
+<< FAIL NativeLibrariesBootstrap.loadLibraries ms=830
+EXC java.lang.ClassCastException msg=null
+STAGES_DONE total ms=38405
+
+---- mem 190MB JS heap elapsed 45.837s
