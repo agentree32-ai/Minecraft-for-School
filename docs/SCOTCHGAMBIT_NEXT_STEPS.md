@@ -127,7 +127,7 @@ The number Minecraft *actually needs* is much smaller than these totals, but it 
 
 * Desktop JDK 25: `--reports` completes ("All providers took: 2386 ms") [VERIFIED].
 * CheerpJ, first run: after about 600 s, `Exception in thread "main"` with no details [VERIFIED negative result].
-* CheerpJ, second run with checkpointed exception capture: run in progress at the time of this commit (time-boxed to 15 min); result to be added.
+* CheerpJ, second run with checkpointed exception capture: after **555 s** inside `net.minecraft.data.Main.main`, it throws `java.lang.ClassCastException` with **no message and 0 stack frames**. This happened **with** the log4j workaround active, and logging itself passed in the same run (`datagen2.ping.log`) [VERIFIED negative result]. It is the same opaque CheerpJ `ClassCastException` signature as the log4j fault, so log4j is not the only code that triggers it. Without a stack trace the origin cannot be found from inside CheerpJ. **Inconclusive by time-box; not retried.** The implication: further 26.4 code paths (resource loading, world creation) may hit the same CheerpJ bug, and that must be fixed by Leaning Technologies.
 
 ---
 
@@ -216,7 +216,7 @@ Rules:
 ## 8. Unresolved issues and limits of this investigation
 
 * **Which code inside log4j-core trips CheerpJ** (no stack frames available). The workaround is verified; the root cause is not.
-* **The data generator under CheerpJ:** see §2.5.
+* **The data generator under CheerpJ** fails with a second, unexplained empty `ClassCastException` (§2.5). It may also block resource loading and world loading.
 * **JNA hang:** no workaround was tested. Likely options are JavaScript stubs for `com.sun.jna.Native`'s natives, or a JNA-free path [UNTESTED].
 * **No real GPU and no macOS** in the test container. Rendering timings come from software rendering (SwiftShader). CPU slowdown factors were measured against desktop JDK 25 on the **same** container CPU, so the *ratios* carry over; absolute school-MacBook numbers do not.
 * **GL calls per frame** for 26.4 could not be counted here (no Linux natives in your install, Mojang hosts blocked). It can be measured on your Mac with a GL trace tool.
