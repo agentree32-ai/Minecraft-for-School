@@ -1,0 +1,10 @@
+# Never commit Mojang/Minecraft files. Each player supplies their own copy.
+minecraft_source/
+*.jar
+*.7z*
+assets/objects/
+.minecraft/
+# Locally generated data from Mojang's data generator
+generated/
+node_modules/
+dist/
