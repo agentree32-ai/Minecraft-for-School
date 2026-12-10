@@ -1,6 +1,7 @@
-# Minecraft Java Edition 26.4: Browser Port (planning stage)
+# Browser Voxel Sandbox for School (planning stage)
 
-This repository will contain an original, clean-room browser engine. At runtime it loads assets and data from the
-**player's own** Minecraft Java Edition installation. It contains no Mojang code, textures, sounds or data, and must never contain them.
+Planning repository for a browser-based voxel sandbox game for school MacBooks, with no installs and its own Supabase accounts.
+It contains no Mojang/Minecraft code, textures, sounds or data, and must never contain them.
 
-Current status: technical assessment only. See [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md).
+- [docs/REVISED_PLAN.md](docs/REVISED_PLAN.md): current plan (licensing, architecture, browser constraints, roadmap)
+- [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md): original analysis of the Minecraft 26.4 installation
