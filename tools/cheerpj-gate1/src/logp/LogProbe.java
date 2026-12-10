@@ -11,7 +11,7 @@ public class LogProbe {
   static Object call(String cls, String m) throws Throwable { Method x = Class.forName(cls).getDeclaredMethod(m); x.setAccessible(true); return x.invoke(null); }
   public static void main(String[] a) {
     ping("START LogProbe mode=" + (a.length > 0 ? a[0] : ""));
-    step("tryDetectVersion", () -> call("net.minecraft.SharedConstants", "tryDetectVersion"));
+    if (!(a.length > 0 && a[0].equals("datagen"))) step("tryDetectVersion", () -> call("net.minecraft.SharedConstants", "tryDetectVersion"));
     step("log4j LogManager.getLogger + error()", () -> { Object l = Class.forName("org.apache.logging.log4j.LogManager").getMethod("getLogger", String.class).invoke(null, "probe");
       l.getClass().getMethod("error", String.class).invoke(l, "LOG4J_ERROR_LINE"); });
     step("log4j info()", () -> { Object l = Class.forName("org.apache.logging.log4j.LogManager").getMethod("getLogger", String.class).invoke(null, "probe");
@@ -25,6 +25,10 @@ public class LogProbe {
       step("println after bootStrap", () -> System.out.println("AFTER_BOOT_PRINTLN"));
       step("ClientBootstrap.bootstrap", () -> call("net.minecraft.client.ClientBootstrap", "bootstrap"));
       step("Bootstrap.validate", () -> call("net.minecraft.server.Bootstrap", "validate"));
+    }
+    if (a.length > 0 && a[0].equals("datagen")) {
+      Thread.setDefaultUncaughtExceptionHandler((t, e) -> ping("UNCAUGHT thread=" + t.getName() + " :: " + desc(e)));
+      step("data.Main --reports", () -> Class.forName("net.minecraft.data.Main").getMethod("main", String[].class).invoke(null, (Object) new String[]{"--reports", "--output", "/files/gen2"}));
     }
     ping("LOGPROBE_DONE");
   }
