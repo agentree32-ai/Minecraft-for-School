@@ -1,7 +1,10 @@
-# Browser Voxel Sandbox for School (planning stage)
+# ScotchGambit (planning stage)
 
-Planning repository for a browser-based voxel sandbox game for school MacBooks, with no installs and its own Supabase accounts.
-It contains no Mojang/Minecraft code, textures, sounds or data, and must never contain them.
+ScotchGambit is a browser-access project for Minecraft: Java Edition, for players who each own the game.
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
-- [docs/REVISED_PLAN.md](docs/REVISED_PLAN.md): current plan (licensing, architecture, browser constraints, roadmap)
-- [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md): original analysis of the Minecraft 26.4 installation
+This repository contains no Mojang/Minecraft code, textures, sounds or data, and must never contain them.
+
+- [docs/SCOTCHGAMBIT_FEASIBILITY.md](docs/SCOTCHGAMBIT_FEASIBILITY.md): current feasibility report and plan
+- [docs/FEASIBILITY_REPORT.md](docs/FEASIBILITY_REPORT.md): detailed analysis of the supplied 26.4 installation
+- [docs/REVISED_PLAN.md](docs/REVISED_PLAN.md): superseded plan (original-game route), kept for reference
