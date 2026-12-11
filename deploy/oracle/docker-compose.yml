@@ -7,12 +7,16 @@ services:
     container_name: scotchgambit-mc
     restart: unless-stopped
     ports:
-      - "25565:25565"                     # for testing with desktop Minecraft first
+      # Offline mode: never expose this publicly. Phase 1 desktop test only, and restrict
+      # port 25565 in Oracle's security list to YOUR OWN IP. Phase 2 removes this mapping;
+      # players then reach the server only through the ScotchGambit relay.
+      - "${MC_PUBLISH:-25565}:25565"
     environment:
       EULA: "${MC_EULA:-FALSE}"           # you must set TRUE yourself in .env after reading the EULA
       TYPE: "VANILLA"
       VERSION: "26.4"
-      ONLINE_MODE: "TRUE"                 # Microsoft/Mojang authentication stays ON
+      ONLINE_MODE: "${MC_ONLINE_MODE:-FALSE}"  # FALSE: no Microsoft login; licences are checked manually
+                                            # by the admin before access is granted (see README)
       ENABLE_WHITELIST: "TRUE"
       ENFORCE_WHITELIST: "TRUE"
       WHITELIST: "${MC_WHITELIST:-}"      # comma-separated Minecraft usernames

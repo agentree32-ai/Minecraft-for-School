@@ -1,6 +1,8 @@
 # ScotchGambit test server on Oracle Cloud (Always Free)
 
-This sets up **phase 1** of the route E test: an **official, unmodified Minecraft 26.4 server** on a free Oracle Cloud ARM machine. Authentication and an allow-list stay on.
+This sets up **phase 1** of the route E test: an **official, unmodified Minecraft 26.4 server** on a free Oracle Cloud ARM machine.
+
+**Offline mode.** The school network blocks Microsoft's login page, so the server runs in offline mode (`MC_ONLINE_MODE=FALSE`). Microsoft does not check players. Instead **the admin personally verifies that every player owns Minecraft Java Edition** before granting access (see *Licence checks*). In offline mode anyone can claim any username, so the server must **never be reachable directly from the internet**. Only you can reach it during phase 1, and only the ScotchGambit relay can reach it in phase 2.
 
 * Phase 1 is proved by connecting with **your desktop Minecraft 26.4**.
 * Phase 2 adds the browser relay and client. It is done after phase 1 works.
@@ -46,7 +48,7 @@ In the console, go to **Networking → Virtual cloud networks → (your VCN) →
 | Source | Protocol / port | Purpose |
 |---|---|---|
 | Your own IP `/32` (already open to all by default; narrowing it is safer) | TCP 22 | SSH |
-| `0.0.0.0/0` | TCP 25565 | Minecraft (phase 1 desktop test; can be closed later) |
+| **Your own IP `/32` only** | TCP 25565 | Minecraft, phase 1 desktop test only. **Never `0.0.0.0/0` in offline mode.** Remove after phase 1 |
 | `0.0.0.0/0` | TCP 80, 443 | Browser relay with HTTPS (phase 2) |
 
 Oracle's Ubuntu images also have a **host firewall** that blocks these ports. `setup.sh` opens them.
@@ -103,6 +105,20 @@ Then we do **phase 2**:
 * the version-bridging proxy, with **Microsoft authentication kept on**.
 
 ---
+
+## Licence checks (offline mode)
+
+Before giving anyone access:
+1. Ask the student to show you, in person, the **Minecraft Launcher signed in with Java Edition owned** (for example the profile page at minecraft.net).
+2. Record only what you need: their ScotchGambit username, their Minecraft username, the date and "licence seen: yes". **Do not** collect screenshots of emails, passwords or payment details.
+3. Then add them to the allow-list (and later approve their ScotchGambit account).
+4. Remove access if someone leaves or can no longer show a licence.
+
+If the `WHITELIST` setting does not let someone in (offline-mode UUIDs differ from online ones), add them from the server console:
+
+```bash
+docker exec scotchgambit-mc rcon-cli whitelist add <minecraft-username>
+```
 
 ## Operating notes
 
