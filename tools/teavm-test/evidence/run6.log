@@ -1,0 +1,19 @@
+[runner] loaded module in 2411ms
+TPROBE START
+>> tryDetectVersion at 2ms
+Using java.util.logging as the default logging framework
+-Dio.netty.leakDetection.level: simple
+-Dio.netty.leakDetection.targetRecords: 4
+<< OK tryDetectVersion 64ms
+>> Bootstrap.bootStrap at 66ms
+<< FAIL Bootstrap.bootStrap 11ms :: java.lang.NoSuchMethodError: Method not found: java.util.HexFormat.toHexDigits(JI)Ljava/lang/String;
+java.lang.NoSuchMethodError: Method not found: java.util.HexFormat.toHexDigits(JI)Ljava/lang/String;
+>> ClientBootstrap.bootstrap at 77ms
+<< FAIL ClientBootstrap.bootstrap 2ms :: java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of null (reading '$byNameCodec')
+java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of null (reading '$byNameCodec')
+>> Bootstrap.validate at 79ms
+<< FAIL Bootstrap.validate 4ms :: java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of null (reading '$identifier1')
+java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of null (reading '$identifier1')
+TPROBE DONE total 83ms
+[runner] exit after 2500ms
+exit=0

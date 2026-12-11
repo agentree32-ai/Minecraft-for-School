@@ -1,0 +1,19 @@
+[runner] loaded module in 2773ms
+TPROBE START
+>> tryDetectVersion at 2ms
+Using java.util.logging as the default logging framework
+-Dio.netty.leakDetection.level: simple
+-Dio.netty.leakDetection.targetRecords: 4
+<< OK tryDetectVersion 43ms
+>> Bootstrap.bootStrap at 45ms
+<< FAIL Bootstrap.bootStrap 15ms :: java.lang.IllegalStateException: No jar file system provider found
+java.lang.IllegalStateException: No jar file system provider found
+>> ClientBootstrap.bootstrap at 61ms
+<< FAIL ClientBootstrap.bootstrap 2ms :: java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of null (reading '$byNameCodec')
+java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of null (reading '$byNameCodec')
+>> Bootstrap.validate at 63ms
+<< FAIL Bootstrap.validate 5ms :: java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of null (reading '$identifier1')
+java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of null (reading '$identifier1')
+TPROBE DONE total 68ms
+[runner] exit after 2846ms
+exit=0

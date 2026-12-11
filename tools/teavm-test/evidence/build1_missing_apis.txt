@@ -1,0 +1,114 @@
+TeaVM build 1 (no shims): exit=254 secs=94
+ERROR lines: 562, unique: 108
+
+Missing JDK classes:
+    188 java.lang.foreign.Arena
+     23 java.lang.foreign.MemorySegment
+     19 java.util.concurrent.locks.Lock
+     12 java.util.concurrent.locks.ReentrantReadWriteLock
+     12 java.util.concurrent.atomic.AtomicReferenceArray
+     11 java.util.concurrent.locks.ReentrantLock
+      7 java.lang.foreign.SymbolLookup
+      7 java.lang.ScopedValue
+      7 java.lang.Process
+      6 java.util.concurrent.locks.ReadWriteLock
+      6 java.util.concurrent.ConcurrentLinkedQueue
+      6 java.util.HexFormat
+      6 java.lang.management.ManagementFactory
+      5 java.lang.StackWalker
+      4 java.util.concurrent.LinkedBlockingQueue
+      3 java.util.concurrent.Future
+      3 java.util.concurrent.CompletableFuture
+      3 java.lang.foreign.MemoryLayout$PathElement
+      3 java.lang.foreign.Linker
+      2 java.text.StringCharacterIterator
+      2 java.security.MessageDigest
+      2 java.lang.foreign.MemoryLayout
+      1 org.apache.log4j.Logger
+      1 java.util.concurrent.locks.LockSupport
+      1 java.util.concurrent.atomic.AtomicLongArray
+      1 java.util.concurrent.atomic.AtomicIntegerArray
+      1 java.util.concurrent.ThreadFactory
+      1 java.util.concurrent.ForkJoinPool
+      1 java.util.concurrent.Executors
+      1 java.util.concurrent.AbstractExecutorService
+      1 java.sql.Date
+      1 java.security.cert.Certificate
+      1 java.security.KeyFactory
+      1 java.net.NetworkInterface
+      1 java.lang.foreign.StructLayout
+      1 java.lang.RuntimePermission
+      1 java.lang.Module
+      1 java.lang.ExceptionInInitializerError
+      1 java.io.ObjectStreamField
+
+Unique missing members:
+Field java.lang.StackWalker$Option.RETAIN_CLASS_REFERENCE was not found
+Field java.lang.foreign.MemorySegment.NULL was not found
+Field java.lang.foreign.ValueLayout.ADDRESS was not found
+Field java.lang.foreign.ValueLayout.JAVA_CHAR was not found
+Field java.lang.foreign.ValueLayout.JAVA_DOUBLE was not found
+Field java.lang.foreign.ValueLayout.JAVA_INT was not found
+Field java.lang.foreign.ValueLayout.JAVA_LONG was not found
+Field java.lang.foreign.ValueLayout.JAVA_LONG_UNALIGNED was not found
+Field java.lang.foreign.ValueLayout.JAVA_SHORT was not found
+Field java.nio.channels.FileChannel$MapMode.READ_ONLY was not found
+Method com.google.common.cache.LocalCache$Segment.isHeldByCurrentThread()Z was not found
+Method com.google.common.cache.LocalCache$Segment.lock()V was not found
+Method com.google.common.cache.LocalCache$Segment.tryLock()Z was not found
+Method com.google.common.cache.LocalCache$Segment.unlock()V was not found
+Method com.google.common.collect.MapMakerInternalMap$Segment.lock()V was not found
+Method com.google.common.collect.MapMakerInternalMap$Segment.tryLock()Z was not found
+Method com.google.common.collect.MapMakerInternalMap$Segment.unlock()V was not found
+Method com.google.common.util.concurrent.ListenableFuture.isCancelled()Z was not found
+Method com.google.common.util.concurrent.ListenableFuture.isDone()Z was not found
+Method java.io.FileInputStream.getChannel()Ljava/nio/channels/FileChannel; was not found
+Method java.lang.Character.codePointOf(Ljava/lang/String;)I was not found
+Method java.lang.Character.toString(I)Ljava/lang/String; was not found
+Method java.lang.Class.getGenericSuperclass()Ljava/lang/reflect/Type; was not found
+Method java.lang.Class.getModule()Ljava/lang/Module; was not found
+Method java.lang.Class.getResource(Ljava/lang/String;)Ljava/net/URL; was not found
+Method java.lang.Class.isHidden()Z was not found
+Method java.lang.Class.isRecord()Z was not found
+Method java.lang.ClassLoader.getPlatformClassLoader()Ljava/lang/ClassLoader; was not found
+Method java.lang.ClassLoader.getResources(Ljava/lang/String;)Ljava/util/Enumeration; was not found
+Method java.lang.ClassLoader.getSystemResources(Ljava/lang/String;)Ljava/util/Enumeration; was not found
+Method java.lang.ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class; was not found
+Method java.lang.Integer.parseUnsignedInt(Ljava/lang/String;I)I was not found
+Method java.lang.Long.parseUnsignedLong(Ljava/lang/String;I)J was not found
+Method java.lang.Math.fma(FFF)F was not found
+Method java.lang.Math.powExact(II)I was not found
+Method java.lang.Runtime.exec([Ljava/lang/String;)Ljava/lang/Process; was not found
+Method java.lang.Runtime.exec([Ljava/lang/String;[Ljava/lang/String;)Ljava/lang/Process; was not found
+Method java.lang.Runtime.maxMemory()J was not found
+Method java.lang.SecurityManager.getClassContext()[Ljava/lang/Class; was not found
+Method java.lang.System.getenv()Ljava/util/Map; was not found
+Method java.lang.System.mapLibraryName(Ljava/lang/String;)Ljava/lang/String; was not found
+Method java.lang.Thread.dumpStack()V was not found
+Method java.lang.invoke.MethodHandle.invokeExact()I was not found
+Method java.lang.invoke.MethodHandle.invokeExact()J was not found
+Method java.lang.invoke.MethodHandle.invokeExact()V was not found
+Method java.lang.invoke.MethodHandle.invokeExact(I)I was not found
+Method java.lang.invoke.MethodHandle.invokeExact(I)Ljava/lang/foreign/MemorySegment; was not found
+Method java.lang.invoke.MethodHandle.invokeExact(II)I was not found
+Method java.lang.invoke.MethodHandle.invokeExact(III)Ljava/lang/foreign/MemorySegment; was not found
+Method java.lang.invoke.MethodHandle.invokeExact(J)J was not found
+Method java.nio.file.FileSystem.getPathMatcher(Ljava/lang/String;)Ljava/nio/file/PathMatcher; was not found
+Method java.nio.file.Files.getFileStore(Ljava/nio/file/Path;)Ljava/nio/file/FileStore; was not found
+Method java.util.Collections.unmodifiableSortedMap(Ljava/util/SortedMap;)Ljava/util/SortedMap; was not found
+Method java.util.Collections.unmodifiableSortedSet(Ljava/util/SortedSet;)Ljava/util/SortedSet; was not found
+Method java.util.Date.from(Ljava/time/Instant;)Ljava/util/Date; was not found
+Method java.util.Date.toInstant()Ljava/time/Instant; was not found
+Method java.util.Locale.forLanguageTag(Ljava/lang/String;)Ljava/util/Locale; was not found
+Method java.util.Locale.getExtension(C)Ljava/lang/String; was not found
+Method java.util.Locale.getScript()Ljava/lang/String; was not found
+Method java.util.Locale.getUnicodeLocaleAttributes()Ljava/util/Set; was not found
+Method java.util.Locale.getUnicodeLocaleKeys()Ljava/util/Set; was not found
+Method java.util.Locale.getUnicodeLocaleType(Ljava/lang/String;)Ljava/lang/String; was not found
+Method java.util.UUID.<init>(JJ)V was not found
+Method java.util.UUID.getMostSignificantBits()J was not found
+Method java.util.UUID.nameUUIDFromBytes([B)Ljava/util/UUID; was not found
+Method java.util.concurrent.ConcurrentHashMap.newKeySet()Ljava/util/concurrent/ConcurrentHashMap$KeySetView; was not found
+Method java.util.regex.Pattern.asPredicate()Ljava/util/function/Predicate; was not found
+Method java.util.stream.StreamSupport.intStream(Ljava/util/Spliterator$OfInt;Z)Ljava/util/stream/IntStream; was not found
+Method java.util.stream.StreamSupport.longStream(Ljava/util/Spliterator$OfLong;Z)Ljava/util/stream/LongStream; was not found

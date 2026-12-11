@@ -1,0 +1,9 @@
+build js2: exit=254 secs=141 warnings=562 errors=14 size=77005562
+build js3: exit=254 secs=459 warnings=492 errors=17 size=83098077
+build js4: exit=254 secs=462 warnings=510 errors=17 size=83385465
+build js5: exit=254 secs=550 warnings=510 errors=17 size=83408564
+build js6: exit=254 secs=449 warnings=510 errors=17 size=84188382
+build js7: exit=254 secs=477 warnings=488 errors=17 size=84301150
+build js8: exit=254 secs=472 warnings=488 errors=17 size=84307936
+build js9: exit=254 secs=496 warnings=488 errors=17 size=84307377
+build js10: exit=254 secs=447 warnings=484 errors=17 size=84317691

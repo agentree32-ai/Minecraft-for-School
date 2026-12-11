@@ -1,0 +1,28 @@
+[runner] loaded module in 2535ms
+TPROBE START
+>> tryDetectVersion at 2ms
+<< OK tryDetectVersion 69ms
+>> statics at 71ms
+<< OK statics 7ms
+>> Bootstrap.bootStrap at 78ms
+<< FAIL Bootstrap.bootStrap 2726ms :: java.lang.LinkageError: java.lang.NoSuchFieldException: thread
+>> ClientBootstrap.bootstrap at 2804ms
+<< FAIL ClientBootstrap.bootstrap 994ms :: java.lang.NoSuchMethodError: Method not found: java.lang.management.ManagementFactory.getMemoryMXBean()Ljava/lang/management/MemoryMXBean;
+>> Bootstrap.validate at 3798ms
+<< FAIL Bootstrap.validate 37ms :: java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of undefined (reading '$declaringClass1')
+TPROBE DONE total 3835ms
+[runner] exit after 6379ms
+[runner] loaded module in 2923ms
+TPROBE START
+>> tryDetectVersion at 2ms
+<< OK tryDetectVersion 78ms
+>> statics at 80ms
+<< OK statics 7ms
+>> Bootstrap.bootStrap at 87ms
+<< FAIL Bootstrap.bootStrap 1748ms :: java.lang.LinkageError: java.lang.NoSuchFieldException: thread
+>> ClientBootstrap.bootstrap at 1835ms
+<< FAIL ClientBootstrap.bootstrap 802ms :: java.lang.NoSuchMethodError: Method not found: java.lang.management.ManagementFactory.getMemoryMXBean()Ljava/lang/management/MemoryMXBean;
+>> Bootstrap.validate at 2637ms
+<< FAIL Bootstrap.validate 30ms :: java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of undefined (reading '$declaringClass1')
+TPROBE DONE total 2668ms
+[runner] exit after 5598ms

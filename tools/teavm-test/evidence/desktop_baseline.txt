@@ -1,0 +1,20 @@
+TPROBE START
+>> tryDetectVersion at 5ms
+<< OK tryDetectVersion 855ms
+>> Bootstrap.bootStrap at 861ms
+<< OK Bootstrap.bootStrap 4083ms
+>> ClientBootstrap.bootstrap at 4944ms
+<< OK ClientBootstrap.bootstrap 237ms
+>> Bootstrap.validate at 5181ms
+<< OK Bootstrap.validate 45ms
+TPROBE DONE total 5226ms
+TPROBE START
+>> tryDetectVersion at 5ms
+<< OK tryDetectVersion 800ms
+>> Bootstrap.bootStrap at 806ms
+<< OK Bootstrap.bootStrap 3669ms
+>> ClientBootstrap.bootstrap at 4476ms
+<< OK ClientBootstrap.bootstrap 292ms
+>> Bootstrap.validate at 4768ms
+<< OK Bootstrap.validate 35ms
+TPROBE DONE total 4803ms

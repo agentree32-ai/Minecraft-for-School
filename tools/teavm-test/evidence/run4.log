@@ -1,0 +1,20 @@
+[runner] loaded module in 3035ms
+TPROBE START
+>> tryDetectVersion at 2ms
+Using java.util.logging as the default logging framework
+-Dio.netty.leakDetection.level: simple
+-Dio.netty.leakDetection.targetRecords: 4
+<< FAIL tryDetectVersion 20ms :: java.lang.NoClassDefFoundError: Class not found: java.security.cert.X509Certificate
+java.lang.NoClassDefFoundError: Class not found: java.security.cert.X509Certificate
+>> Bootstrap.bootStrap at 23ms
+<< FAIL Bootstrap.bootStrap 4ms :: java.lang.IllegalStateException: Game version not set
+java.lang.IllegalStateException: Game version not set
+>> ClientBootstrap.bootstrap at 27ms
+<< FAIL ClientBootstrap.bootstrap 5ms :: java.lang.NoSuchMethodError: Method not found: java.security.KeyFactory.getInstance(Ljava/lang/String;)Ljava/security/KeyFactory;
+java.lang.NoSuchMethodError: Method not found: java.security.KeyFactory.getInstance(Ljava/lang/String;)Ljava/security/KeyFactory;
+>> Bootstrap.validate at 32ms
+<< FAIL Bootstrap.validate 52ms :: java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of null (reading '$identifier1')
+java.lang.RuntimeException: (JavaScript) TypeError: Cannot read properties of null (reading '$identifier1')
+TPROBE DONE total 84ms
+[runner] exit after 3128ms
+exit=0
