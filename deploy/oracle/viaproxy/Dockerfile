@@ -19,8 +19,10 @@ ENV VP_RUN_DIR=/app/run
 
 # Listens on 25568 inside the Docker network only (the port is not published).
 # Backend: the "mc" service, Minecraft 26.4, no Microsoft login (the server runs in offline mode).
+# ViaProxy reads each option value as YAML, where a bare 26.4 is a number and ViaProxy then
+# fails to start ("Failed to load CLI arguments"). The single quotes keep it the version name.
 ENTRYPOINT ["java", "-Xms128M", "-Xmx1G", "-jar", "/app/ViaProxy.jar", "cli", \
             "--bind-address", "0.0.0.0:25568", \
             "--backend-address", "mc:25565", \
-            "--backend-version", "26.4", \
+            "--backend-version", "'26.4'", \
             "--auth-method", "NONE"]

@@ -191,6 +191,19 @@ done
 if [ "$site_ok" = 1 ]; then
   echo
   echo "The website is up: https://$host"
+  # The game connection goes through ViaProxy: check that it accepts connections.
+  vp_ok=0
+  for _ in $(seq 1 30); do
+    if docker compose exec -T viaproxy bash -c 'exec 3<>/dev/tcp/127.0.0.1/25568' >/dev/null 2>&1; then
+      vp_ok=1
+      break
+    fi
+    sleep 2
+  done
+  if [ "$vp_ok" = 0 ]; then
+    note "WARNING: the game translator (ViaProxy) does not accept connections, so the game"
+    note "can't connect yet. Send me the output of:  cd $DIR && docker compose logs --tail 40 viaproxy"
+  fi
   if docker compose exec -T relay sg has-admin >/dev/null 2>&1; then
     note "Your admin account already exists."
   elif [ -t 0 ]; then
