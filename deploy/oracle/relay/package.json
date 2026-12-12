@@ -2,7 +2,7 @@
   "name": "scotchgambit-relay",
   "version": "1.0.0",
   "private": true,
-  "description": "Invite-only WebSocket relay between a browser Minecraft client and the ScotchGambit server",
+  "description": "Sign-in website and WebSocket relay between a browser Minecraft client and the ScotchGambit server",
   "license": "MIT",
   "main": "src/server.js",
   "bin": {

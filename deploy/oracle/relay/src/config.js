@@ -56,6 +56,7 @@ function load () {
     dataDir: env.DATA_DIR || path.join(__dirname, '..', 'data'),
     mcDataDir: env.MC_DATA_DIR || '',
     ticketTtlMs: int(env.TICKET_TTL_MIN, 180) * 60_000,
+    sessionTtlMs: int(env.SESSION_HOURS, 12) * 3600_000,
     ticketLockToFirstIp: bool(env.TICKET_LOCK_TO_FIRST_IP, true),
     trustProxy: bool(env.TRUST_PROXY, false),
     cookieSecure: bool(env.COOKIE_SECURE, siteUrl.startsWith('https://')),
@@ -63,6 +64,13 @@ function load () {
     maxConnectionsPerPlayer: int(env.MAX_CONNECTIONS_PER_PLAYER, 4),
     maxConnections: int(env.MAX_CONNECTIONS, 200),
     logIps: bool(env.LOG_IPS, false),
+    limits: {
+      // wrong passwords per Minecraft name and per network (IP address) in 15 minutes
+      wrongPerName: int(env.LIMIT_WRONG_PER_NAME, 10),
+      wrongPerIp: int(env.LIMIT_WRONG_PER_IP, 300),
+      // access requests per network in one hour
+      requestsPerIp: int(env.LIMIT_REQUESTS_PER_IP, 60)
+    },
     rcon: {
       host: env.RCON_HOST || '127.0.0.1',
       port: int(env.RCON_PORT, 25575),

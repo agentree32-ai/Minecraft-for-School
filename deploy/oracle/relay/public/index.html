@@ -18,8 +18,40 @@
     </section>
 
     <section id="signed-out" hidden>
-      <p>This is a private Minecraft server for invited players.</p>
-      <p>To play, open the personal invite link you got from the ScotchGambit admin. You only need to do that once on each computer.</p>
+      <p>Sign in with your Minecraft name and your password for this website.</p>
+      <form id="login-form">
+        <label for="login-name">Minecraft name</label>
+        <input id="login-name" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="16" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <button id="login-button" type="submit" class="primary">Sign in</button>
+      </form>
+      <p>New here? <button id="show-register" type="button" class="link">Request access</button></p>
+    </section>
+
+    <section id="register" hidden>
+      <h2>Request access</h2>
+      <p>Type your Minecraft Java name exactly as it is in the game, and choose a new password for this website. Do not use the password of your Microsoft account.</p>
+      <form id="register-form">
+        <label for="register-name">Minecraft name</label>
+        <input id="register-name" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" title="3 to 16 letters, numbers or _" required>
+        <label for="register-password">New password <span class="hint">(at least 8 characters)</span></label>
+        <input id="register-password" name="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+        <label for="register-again">Type the password again</label>
+        <input id="register-again" name="new-password-again" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+        <p id="register-error" class="error" role="alert" hidden></p>
+        <button id="register-button" type="submit" class="primary">Send request</button>
+      </form>
+      <p class="small">The admin approves your request after checking that you own Minecraft Java Edition.</p>
+      <p><button id="back-to-login" type="button" class="link">Back to sign in</button></p>
+    </section>
+
+    <section id="requested" hidden>
+      <h2>Request sent</h2>
+      <p>Your request for <strong id="requested-name"></strong> is waiting for the admin.</p>
+      <p>The admin checks that you own Minecraft Java Edition and then approves it. After that, sign in here with your name and password.</p>
+      <p><button id="requested-to-login" type="button" class="link">Back to sign in</button></p>
     </section>
 
     <section id="signed-in" hidden>
@@ -31,13 +63,28 @@
         <li>Click <strong>Connect</strong> if it does not join by itself.</li>
         <li>To come back later, bookmark this page.</li>
       </ol>
+      <p id="admin-link" hidden><a href="/admin">Admin page: approve new players</a></p>
+      <details>
+        <summary>Change password</summary>
+        <form id="password-form">
+          <input id="password-username" name="username" autocomplete="username" hidden>
+          <label for="current-password">Current password</label>
+          <input id="current-password" name="current-password" type="password" autocomplete="current-password" maxlength="128" required>
+          <label for="new-password">New password <span class="hint">(at least 8 characters)</span></label>
+          <input id="new-password" name="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+          <label for="new-again">Type the new password again</label>
+          <input id="new-again" name="new-password-again" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+          <p id="password-message" role="status" hidden></p>
+          <button id="password-button" type="submit" class="secondary">Change password</button>
+        </form>
+      </details>
       <p class="small">Not <span id="not-you"></span>? <button id="logout" type="button" class="link">Sign out</button></p>
     </section>
   </main>
 
   <footer>
     <p>The game runs in the open-source <a href="https://github.com/zardoy/minecraft-web-client" rel="noopener noreferrer">minecraft-web-client</a> (mcraft.fun). The world, mobs and rules come from the official Minecraft Java 26.4 server.</p>
-    <p>Privacy: this site keeps your Minecraft name and one sign-in cookie. Nothing else.</p>
+    <p>Privacy: this site keeps your Minecraft name, a scrambled (hashed) copy of your password and one sign-in cookie. Nothing else.</p>
     <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
   </footer>
 </body>

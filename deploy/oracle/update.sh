@@ -135,7 +135,7 @@ if [ -z "$(env_get MC_ENABLE_WHITELIST)" ]; then
   env_set MC_ENABLE_WHITELIST TRUE
   if [ "$old_whitelist_off" = 1 ]; then
     note "NOTE: your old docker-compose.yml had the whitelist turned off. It is ON again, because"
-    note "invites from the website now add players to it automatically. To keep it off anyway"
+    note "approving players on the admin page now adds them to it automatically. To keep it off anyway"
     note "(not recommended), set MC_ENABLE_WHITELIST=FALSE in $ENV_FILE and run this script again."
   fi
 fi
@@ -189,14 +189,25 @@ for _ in $(seq 1 45); do
 done
 
 if [ "$site_ok" = 1 ]; then
+  echo
+  echo "The website is up: https://$host"
+  if docker compose exec -T relay sg has-admin >/dev/null 2>&1; then
+    note "Your admin account already exists."
+  elif [ -t 0 ]; then
+    say "Your own account for the website"
+    note "You will be the admin: the one who approves new players."
+    docker compose exec relay sg admin || note "Not finished. Do it later with:  cd $DIR && docker compose exec relay sg admin"
+  else
+    note "Make your own (admin) account with:  cd $DIR && docker compose exec relay sg admin"
+  fi
   cat <<MSG
 
-The website is up: https://$host
-
-Next (on this server):
-  1. Invite yourself, with your exact Minecraft username:
-       cd $DIR && docker compose exec relay sg add YourMinecraftName
-  2. Open the https://$host/join#... link it prints in your browser, then press "Play Minecraft".
+Next:
+  1. Open https://$host in your browser, sign in with your Minecraft name and
+     password, and press "Play Minecraft".
+  2. Players open the same address and press "Request access". You approve them on
+     https://$host/admin after checking that they own Minecraft Java Edition.
+  Forgot your password? On this server run:  cd $DIR && docker compose exec relay sg admin
 MSG
 else
   cat <<MSG

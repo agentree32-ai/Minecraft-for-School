@@ -6,7 +6,11 @@
   --accent: #2f7d32;
   --accent-text: #ffffff;
   --border: #d5ddd6;
+  --field: #ffffff;
+  --soft: #f1f5f1;
   --error: #b3261e;
+  --error-soft: #fdecea;
+  --ok-soft: #e7f3e8;
   color-scheme: light dark;
 }
 
@@ -19,11 +23,17 @@
     --accent: #5cb860;
     --accent-text: #0d150e;
     --border: #333b35;
+    --field: #161a17;
+    --soft: #262d28;
     --error: #ff8a80;
+    --error-soft: #3a2220;
+    --ok-soft: #1f3321;
   }
 }
 
 * { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -48,34 +58,79 @@ body {
   border-radius: 12px;
 }
 
+.card.wide { max-width: 720px; }
+
 h1 {
   margin: 0 0 16px;
   font-size: 1.6rem;
   letter-spacing: 0.01em;
 }
 
+h2 {
+  margin: 20px 0 8px;
+  font-size: 1.15rem;
+}
+
+section > h2:first-child { margin-top: 0; }
+
 p { margin: 0 0 12px; }
 
-.muted, .small, footer { color: var(--muted); }
+.muted, .small, .hint, footer { color: var(--muted); }
 .small { font-size: 0.9rem; }
+.hint { font-weight: 400; font-size: 0.85rem; }
 
-.primary {
+label {
+  display: block;
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+
+input {
   display: block;
   width: 100%;
-  margin: 8px 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+}
+
+input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+
+form .error, form .ok { margin: 12px 0 0; }
+
+.primary, .secondary {
+  display: block;
+  width: 100%;
+  margin: 16px 0;
   padding: 14px 16px;
   border: 0;
   border-radius: 8px;
-  background: var(--accent);
-  color: var(--accent-text);
   font: inherit;
   font-weight: 600;
-  font-size: 1.1rem;
   cursor: pointer;
 }
 
-.primary:disabled { opacity: 0.6; cursor: progress; }
-.primary:focus-visible, .link:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 1.1rem;
+}
+
+.secondary {
+  padding: 10px 16px;
+  background: var(--soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.primary:disabled, .secondary:disabled, .action:disabled { opacity: 0.6; cursor: progress; }
+
+.primary:focus-visible, .secondary:focus-visible, .action:focus-visible, .link:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
 
 .link {
   padding: 0;
@@ -90,9 +145,82 @@ p { margin: 0 0 12px; }
 .steps { margin: 0 0 16px; padding-left: 20px; }
 .steps li { margin-bottom: 4px; }
 
+details {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+summary { cursor: pointer; font-weight: 600; }
+details form { margin-top: 4px; }
+details .secondary { margin-bottom: 4px; }
+
 .error { color: var(--error); }
+.ok { color: var(--accent); }
 
 a { color: var(--accent); }
+
+code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--soft);
+  font: 600 1.05em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  user-select: all;
+}
+
+/* admin page */
+
+.notice {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.notice.ok { background: var(--ok-soft); color: var(--text); }
+.notice.error { background: var(--error-soft); color: var(--error); }
+.notice .warning { color: var(--error); }
+
+.rows {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.rows .name { font-weight: 600; }
+.rows .meta { color: var(--muted); font-size: 0.9rem; }
+.rows .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+
+.badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.action {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.action.primary-small { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+.action.danger { color: var(--error); }
 
 footer {
   max-width: 440px;

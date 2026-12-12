@@ -1,7 +1,9 @@
 'use strict'
 // ScotchGambit relay.
 //
-//  * Serves a small sign-in page. Each player gets a personal invite link from the admin.
+//  * Serves the website. Players sign in with their Minecraft name and a password. New players
+//    press "Request access"; the admin approves them on /admin after checking that they own
+//    Minecraft Java Edition. Only approved players can play.
 //  * "Play" gives the player a ticket and opens the browser client (mcraft.fun by default)
 //    pointed at wss://<this site>/mc?t=<ticket>.
 //  * /mc is a WebSocket <-> TCP bridge to ViaProxy (and from there to the 26.4 server).
@@ -16,24 +18,26 @@ const net = require('node:net')
 const path = require('node:path')
 const { WebSocketServer } = require('ws')
 
+const access = require('./access')
 const { load } = require('./config')
-const { Store } = require('./store')
+const { Sessions } = require('./session')
+const { NAME_RE, Store, UserError, temporaryPassword } = require('./store')
 const mc = require('./mcproto')
 
 const config = load()
 const store = new Store(config.dataDir)
+const sessions = new Sessions(config.dataDir, config.sessionTtlMs)
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public')
 const STATIC_FILES = {
   '/': ['index.html', 'text/html; charset=utf-8'],
-  '/join': ['join.html', 'text/html; charset=utf-8'],
+  '/admin': ['admin.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
-  '/join.js': ['join.js', 'text/javascript; charset=utf-8'],
+  '/admin.js': ['admin.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/favicon.svg': ['favicon.svg', 'image/svg+xml']
 }
-const COOKIE = 'sg_invite'
-const COOKIE_MAX_AGE = 365 * 24 * 3600
+const COOKIE = 'sg_session'
 
 const SECURITY_HEADERS = {
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
@@ -63,14 +67,17 @@ function parseCookies (req) {
   const out = {}
   for (const part of (req.headers.cookie || '').split(';')) {
     const i = part.indexOf('=')
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim())
+    if (i <= 0) continue
+    try {
+      out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim())
+    } catch {} // ignore broken cookies
   }
   return out
 }
 
+// The signed-in, approved player, or null.
 function currentPlayer (req) {
-  store.reload()
-  return store.findByCode(parseCookies(req)[COOKIE])
+  return sessions.check(parseCookies(req)[COOKIE], store)
 }
 
 function send (res, status, body, headers = {}) {
@@ -85,11 +92,15 @@ function send (res, status, body, headers = {}) {
   res.end(data)
 }
 
-function cookieHeader (value, maxAge) {
-  return `${COOKIE}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${config.cookieSecure ? '; Secure' : ''}`
+function sessionCookie (value, maxAgeSeconds) {
+  return `${COOKIE}=${value}; Path=/; Max-Age=${maxAgeSeconds}; HttpOnly; SameSite=Lax${config.cookieSecure ? '; Secure' : ''}`
 }
 
-function readJson (req, limit = 2048) {
+function signInCookie (player) {
+  return sessionCookie(sessions.issue(player), Math.floor(config.sessionTtlMs / 1000))
+}
+
+function readJson (req, limit = 4096) {
   return new Promise((resolve, reject) => {
     let size = 0
     const chunks = []
@@ -111,34 +122,85 @@ function readJson (req, limit = 2048) {
   })
 }
 
-// Same-site check for state-changing requests (the cookie is SameSite=Lax as well).
-function sameOrigin (req) {
+// Changes must come from this site's own pages: the browser's Origin (when it sends one) must be
+// this site, and the body must be JSON, which other sites cannot send here without permission.
+// (The sign-in cookie is SameSite=Lax as well.)
+function badPost (req) {
   const origin = req.headers.origin
-  return !origin || origin === config.siteOrigin
+  if (origin && origin !== config.siteOrigin) return 'bad origin'
+  if (!/^application\/json\s*(;|$)/i.test(req.headers['content-type'] || '')) return 'expected JSON'
+  return null
 }
 
-// Counts WRONG invite links per network. A whole school shares one public IP address, so valid
-// sign-ins are never counted or blocked. (Guessing a code is hopeless anyway: 144 random bits.)
-const failures = new Map()
-function tooManyFailures (key, max = 30) {
-  const entry = failures.get(key)
-  return !!entry && Date.now() <= entry.reset && entry.count >= max
+const text = value => (typeof value === 'string' ? value : '')
+
+// ---------- rate limits ----------
+// Only wrong passwords are counted. A whole school shares one public IP address, so players
+// who type the right password are never blocked because of the others. Attempts are counted
+// before the password is checked (and given back when it was right), so sending many at the
+// same time does not get around the limit.
+
+function limiter (max, windowMs) {
+  const hits = new Map()
+  return {
+    blocked (key) {
+      const e = hits.get(key)
+      return !!e && Date.now() <= e.reset && e.count >= max
+    },
+    hit (key) {
+      const now = Date.now()
+      const e = hits.get(key)
+      if (!e || now > e.reset) hits.set(key, { count: 1, reset: now + windowMs })
+      else e.count++
+    },
+    undo (key) {
+      const e = hits.get(key)
+      if (e && e.count > 0) e.count--
+    },
+    clear (key) {
+      hits.delete(key)
+    },
+    sweep () {
+      const now = Date.now()
+      for (const [k, e] of hits) if (now > e.reset) hits.delete(k)
+    }
+  }
 }
-function recordFailure (key, windowMs = 10 * 60_000) {
-  const now = Date.now()
-  const entry = failures.get(key)
-  if (!entry || now > entry.reset) failures.set(key, { count: 1, reset: now + windowMs })
-  else entry.count++
+
+const wrongByName = limiter(config.limits.wrongPerName, 15 * 60_000)
+const wrongByIp = limiter(config.limits.wrongPerIp, 15 * 60_000)
+const requestsByIp = limiter(config.limits.requestsPerIp, 60 * 60_000)
+const nameKey = name => String(name).trim().toLowerCase().slice(0, 32)
+const TOO_MANY = 'Too many wrong passwords. Wait 15 minutes, then try again.'
+
+// Checks a password with the limits above. Returns the result of store.checkLogin, or null when blocked.
+async function checkPasswordLimited (name, password, ip) {
+  const key = nameKey(name)
+  if (wrongByName.blocked(key) || wrongByIp.blocked(ip)) return null
+  wrongByName.hit(key)
+  wrongByIp.hit(ip)
+  const result = await store.checkLogin(name, password)
+  if (result.error !== 'wrong') {
+    wrongByName.clear(key)
+    wrongByIp.undo(ip)
+  }
+  return result
 }
 
 // ---------- tickets ----------
 
-const tickets = new Map() // ticket -> { name, expires, ip }
+const tickets = new Map() // ticket -> { name, session, expires, ip }
 
-function issueTicket (name) {
+function issueTicket (player) {
   const ticket = crypto.randomBytes(18).toString('base64url')
-  tickets.set(ticket, { name, expires: Date.now() + config.ticketTtlMs, ip: null })
+  tickets.set(ticket, { name: player.name, session: player.session, expires: Date.now() + config.ticketTtlMs, ip: null })
   return ticket
+}
+
+// May this player (still) play? Not if they were removed, are not approved, or were signed out
+// everywhere since (a password change or reset raises "session").
+function mayPlay (player, session) {
+  return !!player && player.status === 'approved' && player.session === session
 }
 
 function checkTicket (ticket, ip) {
@@ -151,15 +213,15 @@ function checkTicket (ticket, ip) {
   }
   store.reload()
   const player = store.get(t.name)
-  if (!player) {
+  if (!mayPlay(player, t.session)) {
     tickets.delete(ticket)
-    return { error: 'player removed' }
+    return { error: 'player removed or signed out' }
   }
   if (config.ticketLockToFirstIp) {
     if (t.ip === null) t.ip = ip
     else if (t.ip !== ip) return { error: 'ticket used from another network' }
   }
-  return { name: player.name }
+  return { name: player.name, session: t.session }
 }
 
 function playUrl (name, ticket) {
@@ -178,14 +240,168 @@ function playUrl (name, ticket) {
 setInterval(() => {
   const now = Date.now()
   for (const [k, t] of tickets) if (now > t.expires) tickets.delete(k)
-  for (const [k, f] of failures) if (now > f.reset) failures.delete(k)
+  wrongByName.sweep()
+  wrongByIp.sweep()
+  requestsByIp.sweep()
 }, 60_000).unref()
+
+// ---------- player API ----------
+
+async function login (req, res, body, ip) {
+  const name = text(body.name).trim()
+  const password = text(body.password)
+  if (!name || !password) return send(res, 400, { error: 'Type your Minecraft name and your password.' })
+  const result = await checkPasswordLimited(name, password, ip)
+  if (!result) return send(res, 429, { error: TOO_MANY })
+  if (result.error === 'wrong') {
+    const known = store.get(name)
+    log(`[web] wrong password for ${known ? known.name : 'an unknown name'}${config.logIps ? ' from ' + ip : ''}`)
+    return send(res, 401, { error: 'Wrong name or password.' })
+  }
+  if (result.error === 'pending') {
+    return send(res, 403, { pending: true, error: 'The admin has not approved your request yet. Ask them to, then sign in again.' })
+  }
+  log(`[web] ${result.player.name} signed in`)
+  return send(res, 200, { name: result.player.name, admin: result.player.admin }, { 'Set-Cookie': signInCookie(result.player) })
+}
+
+async function register (req, res, body, ip) {
+  if (requestsByIp.blocked(ip)) return send(res, 429, { error: 'Too many requests from this network. Try again in an hour.' })
+  const record = await store.register(text(body.name).trim(), body.password)
+  requestsByIp.hit(ip)
+  log(`[web] ${record.name} asked for access`)
+  return send(res, 200, { name: record.name, pending: true })
+}
+
+async function logout (req, res) {
+  return send(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie('', 0) })
+}
+
+async function changePassword (req, res, body, ip) {
+  const player = currentPlayer(req)
+  if (!player) return send(res, 401, { error: 'Sign in first.' })
+  const result = await checkPasswordLimited(player.name, text(body.current), ip)
+  if (!result) return send(res, 429, { error: TOO_MANY })
+  if (result.error) return send(res, 403, { error: 'Your current password is wrong.' })
+  const updated = await store.setPassword(player.name, body.password)
+  enforceAccess() // signs out everywhere else, including running games
+  log(`[web] ${updated.name} changed their password`)
+  // keep this browser signed in
+  return send(res, 200, { ok: true }, { 'Set-Cookie': signInCookie(updated) })
+}
+
+async function ticket (req, res) {
+  const player = currentPlayer(req)
+  if (!player) return send(res, 401, { error: 'Sign in first.' })
+  const t = issueTicket(player)
+  log(`[web] ticket for ${player.name}`)
+  return send(res, 200, { url: playUrl(player.name, t), name: player.name })
+}
+
+// ---------- admin API ----------
+
+function currentAdmin (req, res) {
+  const player = currentPlayer(req)
+  if (!player) send(res, 401, { error: 'Sign in first.' })
+  else if (!player.admin) send(res, 403, { error: 'Only the admin can do this.' })
+  else return player
+  return null
+}
+
+function adminOnly (action) {
+  return async (req, res, body) => {
+    const admin = currentAdmin(req, res)
+    if (admin) return action(req, res, body, admin)
+  }
+}
+
+function account (body) {
+  const name = text(body.name)
+  store.reload()
+  const record = NAME_RE.test(name) ? store.get(name) : null
+  if (!record) throw new UserError(`${name || 'That player'} has no account (any more). Press Refresh.`)
+  return record
+}
+
+const isSelf = (record, admin) => record.name.toLowerCase() === admin.name.toLowerCase()
+
+async function adminState (admin) {
+  const online = await access.online(config) // null when the server can't be reached
+  const onlineNow = new Set((online || []).map(n => n.toLowerCase()))
+  const ops = access.operators(config)
+  store.reload()
+  const all = store.list()
+  return {
+    me: admin.name,
+    serverReachable: online !== null,
+    pending: all.filter(p => p.status === 'pending').map(p => ({ name: p.name, created: p.created })),
+    players: all.filter(p => p.status === 'approved').map(p => ({
+      name: p.name,
+      admin: p.admin,
+      operator: ops.has(p.name.toLowerCase()),
+      online: onlineNow.has(p.name.toLowerCase()),
+      hasPassword: !!p.passwordHash,
+      since: p.approved || p.created
+    }))
+  }
+}
+
+async function approve (req, res, body, admin) {
+  const record = store.approve(account(body).name, admin.name)
+  const result = await access.grant(config, [record.name])
+  log(`[admin] ${admin.name} approved ${record.name}`)
+  return send(res, 200, { name: record.name, warning: access.warning(result) })
+}
+
+// Removes a player, or turns down a request.
+async function remove (req, res, body, admin) {
+  const record = account(body)
+  if (isSelf(record, admin)) throw new UserError('You cannot remove your own account.')
+  store.remove(record.name)
+  enforceAccess()
+  let warning = ''
+  if (record.status === 'approved') warning = access.warning(await access.revoke(config, record.name))
+  log(`[admin] ${admin.name} ${record.status === 'approved' ? 'removed' : 'turned down'} ${record.name}`)
+  return send(res, 200, { name: record.name, warning })
+}
+
+async function newPassword (req, res, body, admin) {
+  const record = account(body)
+  if (isSelf(record, admin)) throw new UserError('Change your own password on the start page.')
+  const password = temporaryPassword()
+  await store.setPassword(record.name, password)
+  wrongByName.clear(nameKey(record.name))
+  enforceAccess()
+  log(`[admin] ${admin.name} gave ${record.name} a new password`)
+  return send(res, 200, { name: record.name, password })
+}
+
+async function operator (req, res, body, admin) {
+  const record = account(body)
+  if (record.status !== 'approved') throw new UserError(`${record.name} is not approved yet.`)
+  const op = body.op !== false
+  const result = await access.serverCommands(config, [`${op ? 'op' : 'deop'} ${record.name}`])
+  if (!result.ok) return send(res, 503, { error: 'The Minecraft server could not be reached.' })
+  log(`[admin] ${admin.name}: ${op ? 'op' : 'deop'} ${record.name}`)
+  return send(res, 200, { name: record.name, reply: (result.replies[0] || '').trim() })
+}
+
+const POST_ROUTES = {
+  '/api/login': login,
+  '/api/register': register,
+  '/api/logout': logout,
+  '/api/password': changePassword,
+  '/api/ticket': ticket,
+  '/api/admin/approve': adminOnly(approve),
+  '/api/admin/remove': adminOnly(remove),
+  '/api/admin/password': adminOnly(newPassword),
+  '/api/admin/operator': adminOnly(operator)
+}
 
 // ---------- HTTP ----------
 
 async function handle (req, res) {
   const url = new URL(req.url, 'http://x')
-  const ip = clientIp(req)
 
   if (req.method === 'GET' && url.pathname === '/healthz') return send(res, 200, 'ok')
 
@@ -197,43 +413,37 @@ async function handle (req, res) {
     })
   }
 
-  if (url.pathname === '/api/me' && req.method === 'GET') {
+  // Old invite links (/join#...) are not used any more: show the sign-in page instead.
+  if (req.method === 'GET' && url.pathname === '/join') return send(res, 302, 'see /', { Location: '/' })
+
+  if (req.method === 'GET' && url.pathname === '/api/me') {
     const player = currentPlayer(req)
-    return player ? send(res, 200, { name: player.name }) : send(res, 401, { error: 'not signed in' })
+    return player ? send(res, 200, { name: player.name, admin: player.admin }) : send(res, 401, { error: 'not signed in' })
   }
 
-  if (url.pathname === '/api/login' && req.method === 'POST') {
-    if (!sameOrigin(req)) return send(res, 403, { error: 'bad origin' })
+  if (req.method === 'GET' && url.pathname === '/api/admin/state') {
+    const admin = currentAdmin(req, res)
+    if (admin) send(res, 200, await adminState(admin))
+    return
+  }
+
+  const action = POST_ROUTES[url.pathname]
+  if (req.method === 'POST' && action) {
+    const problem = badPost(req)
+    if (problem) return send(res, 403, { error: problem })
     let body
     try {
       body = await readJson(req)
     } catch {
       return send(res, 400, { error: 'bad request' })
     }
-    store.reload()
-    const player = store.findByCode(body && body.code)
-    if (!player) {
-      if (tooManyFailures(ip)) return send(res, 429, { error: 'Too many wrong links from this network. Wait 10 minutes.' })
-      recordFailure(ip)
-      log('[web] sign-in with an invalid invite code', config.logIps ? ip : '')
-      return send(res, 403, { error: 'This invite link is not valid (any more).' })
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return send(res, 400, { error: 'bad request' })
+    try {
+      return await action(req, res, body, clientIp(req))
+    } catch (err) {
+      if (err instanceof UserError) return send(res, 400, { error: err.message })
+      throw err
     }
-    log(`[web] ${player.name} signed in`)
-    return send(res, 200, { name: player.name }, { 'Set-Cookie': cookieHeader(body.code, COOKIE_MAX_AGE) })
-  }
-
-  if (url.pathname === '/api/logout' && req.method === 'POST') {
-    if (!sameOrigin(req)) return send(res, 403, { error: 'bad origin' })
-    return send(res, 200, { ok: true }, { 'Set-Cookie': cookieHeader('', 0) })
-  }
-
-  if (url.pathname === '/api/ticket' && req.method === 'POST') {
-    if (!sameOrigin(req)) return send(res, 403, { error: 'bad origin' })
-    const player = currentPlayer(req)
-    if (!player) return send(res, 401, { error: 'not signed in' })
-    const ticket = issueTicket(player.name)
-    log(`[web] ticket for ${player.name}`)
-    return send(res, 200, { url: playUrl(player.name, ticket), name: player.name })
   }
 
   send(res, 404, 'not found')
@@ -268,12 +478,13 @@ function onUpgrade (req, socket, head) {
   if ((active.get(key)?.size || 0) >= config.maxConnectionsPerPlayer || connectionCount >= config.maxConnections) {
     return rejectUpgrade(socket, 429, 'too many connections')
   }
-  wss.handleUpgrade(req, socket, head, ws => bridge(ws, result.name, ip))
+  wss.handleUpgrade(req, socket, head, ws => bridge(ws, result.name, result.session, ip))
 }
 
-function bridge (ws, name, ip) {
+function bridge (ws, name, session, ip) {
   const key = name.toLowerCase()
   ws.sgName = name
+  ws.sgSession = session
   if (!active.has(key)) active.set(key, new Set())
   active.get(key).add(ws)
   connectionCount++
@@ -312,6 +523,7 @@ function bridge (ws, name, ip) {
       log(`[relay] ${name} left after ${Math.round((Date.now() - started) / 60_000)} min`)
     }
   }
+  ws.sgShutdown = shutdown
 
   function toBackend (data) {
     if (!backend.write(data)) ws.pause()
@@ -393,21 +605,28 @@ function bridge (ws, name, ip) {
   ws.on('error', () => shutdown())
 }
 
-// Disconnect players who were removed by the admin.
+// Disconnects players who were removed, or signed out everywhere (password changed or reset).
+function enforceAccess () {
+  for (const [key, set] of active) {
+    const player = store.get(key)
+    for (const ws of set) {
+      if (mayPlay(player, ws.sgSession)) continue
+      const reason = player ? 'signed out (new password)' : 'removed by admin'
+      log(`[relay] ${ws.sgName}: ${reason}, disconnected`)
+      ws.sgShutdown(1008, reason)
+    }
+  }
+}
+
+// The "sg" command changes players.json from another process: check for that regularly.
 setInterval(() => {
   try {
-    if (!store.reload()) return
+    store.reload()
   } catch (err) {
     log('[relay] could not read players.json:', err.message)
     return
   }
-  for (const [key, set] of active) {
-    if (!store.get(key)) {
-      const shown = [...set][0]?.sgName || key
-      for (const ws of set) ws.close(1008, 'removed by admin')
-      log(`[relay] ${shown}: removed by admin, disconnected`)
-    }
-  }
+  enforceAccess()
 }, 2000).unref()
 
 // ---------- start ----------
@@ -415,7 +634,7 @@ setInterval(() => {
 const server = http.createServer((req, res) => {
   handle(req, res).catch(err => {
     log('[web] error:', err.message)
-    if (!res.headersSent) send(res, 500, 'error')
+    if (!res.headersSent) send(res, 500, { error: 'Something went wrong on the server.' })
   })
 })
 server.on('upgrade', onUpgrade)
@@ -424,9 +643,11 @@ server.requestTimeout = 30_000
 
 if (require.main === module) {
   server.listen(config.port, config.host, () => {
+    const all = store.list()
     log(`[relay] listening on ${config.host}:${config.port}`)
     log(`[relay] site ${config.siteUrl}, client ${config.clientUrl} (${config.clientVersion}), backend ${config.backendHost}:${config.backendPort}`)
-    log(`[relay] ${store.list().length} invited player(s)`)
+    log(`[relay] ${all.filter(p => p.status === 'approved').length} player(s), ${all.filter(p => p.status === 'pending').length} waiting for approval`)
+    if (!store.hasAdmin()) log('[relay] no admin account yet: run  docker compose exec relay sg admin')
   })
   const stop = () => {
     log('[relay] shutting down')
@@ -438,4 +659,4 @@ if (require.main === module) {
   process.on('SIGINT', stop)
 }
 
-module.exports = { server, store, config, tickets }
+module.exports = { server, store, config, tickets, sessions }

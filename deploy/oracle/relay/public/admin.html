@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ScotchGambit admin</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <main class="card wide">
+    <h1>ScotchGambit admin</h1>
+
+    <section id="loading">
+      <p class="muted">Loading…</p>
+    </section>
+
+    <section id="denied" hidden>
+      <p>This page is for the admin. <a href="/">Sign in on the start page</a> first.</p>
+    </section>
+
+    <section id="panel" hidden>
+      <p class="small">Signed in as <strong id="me"></strong> · <a href="/">Start page</a> · <button id="refresh" type="button" class="link">Refresh</button></p>
+      <div id="notice" role="status" hidden></div>
+
+      <h2>Waiting for approval</h2>
+      <p class="small">Approve a request only after checking that the player owns Minecraft Java Edition, for example by seeing their name in their Minecraft Launcher. The name must be exactly the same.</p>
+      <ul id="pending" class="rows"></ul>
+      <p id="no-pending" class="muted">No requests right now.</p>
+
+      <h2>Players</h2>
+      <ul id="players" class="rows"></ul>
+      <p id="server" class="small"></p>
+      <p class="small">The operator buttons show up while a player is in the game. Operators can use commands such as /gamemode, so only make people you trust operators.</p>
+    </section>
+  </main>
+</body>
+</html>

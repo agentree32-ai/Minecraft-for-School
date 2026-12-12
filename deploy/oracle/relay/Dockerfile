@@ -9,7 +9,7 @@ RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY src ./src
 COPY public ./public
 
-# "sg" admin command: docker compose exec relay sg add <MinecraftName>
+# "sg" admin command, e.g.: docker compose exec relay sg admin
 RUN printf '#!/bin/sh\nexec node /app/src/cli.js "$@"\n' > /usr/local/bin/sg && chmod 755 /usr/local/bin/sg
 
 # The node user has uid 1000, the same uid the Minecraft container uses for ./data,

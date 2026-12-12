@@ -1,5 +1,5 @@
 # ScotchGambit on Oracle Cloud (ARM): the official Minecraft 26.4 server, plus (phase 2)
-# the browser route: HTTPS (Caddy) -> invite-only relay -> ViaProxy -> server.
+# the browser route: HTTPS (Caddy) -> relay (accounts, sign-in) -> ViaProxy -> server.
 # The server JAR is downloaded by the container directly from Mojang on the VM. Nothing from
 # Mojang is stored in this repository, and the relay serves no Mojang files.
 #
@@ -97,8 +97,8 @@ services:
       TZ: "${TZ:-UTC}"
     secrets: [rcon_password]
     volumes:
-      - ./relay-data:/data          # invited players (names + hashed invite codes)
-      - ./data:/mcdata              # only whitelist.json is changed, by the "sg" admin command
+      - ./relay-data:/data          # accounts (names + hashed passwords) and the cookie key
+      - ./data:/mcdata              # only whitelist.json is changed, when players are approved or removed
     logging: *logging
 
   caddy:
