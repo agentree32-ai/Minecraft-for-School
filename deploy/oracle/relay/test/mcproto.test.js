@@ -51,3 +51,28 @@ test('keeps the tail of older Login Start layouts', () => {
 test('offline UUID matches the well-known value for Notch', () => {
   assert.strictEqual(mc.uuidToString(mc.offlineUuid('Notch')), 'b50ad385-829d-3141-a216-7e7d7539ba7f')
 })
+
+test('drops the empty packets the browser client sends by mistake, keeps every other frame', () => {
+  const empty = Buffer.from([0x01, 0x00])
+  const ack = Buffer.from([0x02, 0x00, 0x03]) // compressed Login Acknowledged: must stay
+  const big = mc.frame(Buffer.alloc(300, 0x05)) // two-byte length prefix
+  const status = Buffer.from([0x01, 0x05]) // one byte, but not 0x00: must stay
+  const f = new mc.EmptyPacketFilter()
+  assert.deepStrictEqual(f.push(Buffer.concat([empty, ack, empty, big, empty])), Buffer.concat([ack, big]))
+  assert.strictEqual(f.dropped, 3)
+  assert.deepStrictEqual(f.push(status), status)
+
+  // frames split across chunks at every possible point come out whole and in order
+  const stream = Buffer.concat([ack, empty, big, empty, status])
+  for (let cut = 0; cut <= stream.length; cut++) {
+    const g = new mc.EmptyPacketFilter()
+    const out = Buffer.concat([g.push(stream.subarray(0, cut)), g.push(stream.subarray(cut))])
+    assert.deepStrictEqual(out, Buffer.concat([ack, big, status]), `cut at ${cut}`)
+    assert.strictEqual(g.dropped, 2)
+  }
+
+  // the library really does produce 01 00 for a packet sent in the wrong phase (see relay.test.js);
+  // a broken length is refused rather than passed on
+  assert.throws(() => new mc.EmptyPacketFilter().push(Buffer.from([0xff, 0xff, 0xff, 0xff])), mc.ProtocolError)
+  assert.throws(() => new mc.EmptyPacketFilter().push(mc.writeVarInt(3_000_000)), mc.ProtocolError)
+})

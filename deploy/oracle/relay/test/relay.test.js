@@ -369,6 +369,44 @@ test('a player who types another name still joins as their own name', async () =
   ws.close()
 })
 
+// Splits raw bytes into frame bodies (only the length prefixes are read).
+function frameBodies (buf) {
+  const out = []
+  let o = 0
+  while (o < buf.length) {
+    const len = mc.readVarInt(buf, o)
+    if (!len || o + len.size + len.value > buf.length) break
+    out.push(buf.subarray(o + len.size, o + len.size + len.value))
+    o += len.size + len.value
+  }
+  return out
+}
+const isEmptyPacket = body => body.length === 1 && body[0] === 0x00
+
+test('the empty packet the browser client sends during login never reaches the server', async () => {
+  // The browser client's protocol library writes a packet that does not exist in the login phase
+  // as the frame 01 00. ViaProxy cannot read that and kicked the player (the stand-in server here
+  // happens to ignore it, so the test looks at the bytes the server receives).
+  const { wsUrl } = await getTicketUrl(aliceCookie)
+  const received = []
+  backend.once('connection', serverClient => serverClient.socket.on('data', d => received.push(Buffer.from(d))))
+  const joined = new Promise(resolve => backend.once('playerJoin', resolve))
+  const { ws, stream } = wsStream(wsUrl + '&client_mcraft=')
+  const sent = []
+  const write = stream._write.bind(stream)
+  stream._write = (chunk, enc, cb) => { sent.push(Buffer.from(chunk)); write(chunk, enc, cb) }
+  const client = createClient(stream, 'Alice_01')
+  client.once('connect', () => setImmediate(() => client.write('settings', {})))
+  const serverSide = await joined
+  assert.strictEqual(serverSide.username, 'Alice_01')
+  assert.ok(frameBodies(Buffer.concat(sent)).some(isEmptyPacket), 'the client should have sent the empty packet')
+  const atServer = frameBodies(Buffer.concat(received))
+  assert.ok(atServer.length >= 3, 'handshake, Login Start and later packets reached the server')
+  assert.ok(!atServer.some(isEmptyPacket), 'the empty packet must not reach the server')
+  client.end()
+  ws.close()
+})
+
 test('refuses: no ticket, unknown ticket, foreign origin, transfer intent, text frames', async () => {
   const wsBase = relay.config.wsUrl
   assert.strictEqual(await wsStatus(wsBase), 401)

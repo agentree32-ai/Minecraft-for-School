@@ -494,6 +494,7 @@ function bridge (ws, name, session, ip) {
   let protocol = 0
   let pending = Buffer.alloc(0)
   const head = [] // validated frames waiting to be sent to the backend
+  const filter = new mc.EmptyPacketFilter() // game connections only, see mcproto.js
   let closed = false
   let drainTimer = null
   let pausedForWs = false
@@ -529,6 +530,14 @@ function bridge (ws, name, session, ip) {
     if (!backend.write(data)) ws.pause()
   }
 
+  // Game traffic after Login Start: drop the empty packets the browser client sends by mistake.
+  function gameToBackend (data) {
+    const before = filter.dropped
+    const out = filter.push(data)
+    if (before === 0 && filter.dropped > 0) log(`[relay] ${name}: ignoring empty packets from the game`)
+    if (out.length) toBackend(out)
+  }
+
   // Reads Handshake and Login Start from `pending`; returns when it needs more bytes.
   function processPending () {
     if (state === 'handshake') {
@@ -555,7 +564,7 @@ function bridge (ws, name, session, ip) {
       if (!f) return
       const ls = mc.parseLoginStart(f.frame)
       head.push(mc.buildLoginStart(name, ls.rest, protocol))
-      head.push(pending.subarray(f.size))
+      const after = pending.subarray(f.size)
       pending = Buffer.alloc(0)
       state = 'pipe'
       clearTimeout(handshakeTimer)
@@ -563,6 +572,7 @@ function bridge (ws, name, session, ip) {
       head.length = 0
       const typed = ls.name === name ? '' : ` (typed "${ls.name}")`
       log(`[relay] ${name} joining with protocol ${protocol}${typed}${config.logIps ? ' from ' + ip : ''}`)
+      if (after.length) gameToBackend(after)
     }
   }
 
@@ -570,7 +580,14 @@ function bridge (ws, name, session, ip) {
     if (closed) return
     if (!isBinary) return fail('text frames are not allowed')
     const chunk = Array.isArray(data) ? Buffer.concat(data) : Buffer.from(data)
-    if (state === 'pipe') return toBackend(chunk)
+    if (state === 'pipe') {
+      if (intent !== mc.INTENT.LOGIN) return toBackend(chunk)
+      try {
+        return gameToBackend(chunk)
+      } catch (err) {
+        return fail(err instanceof mc.ProtocolError ? err.message : 'bad game data')
+      }
+    }
     pending = Buffer.concat([pending, chunk])
     if (pending.length > 4 * mc.MAX_FRAME) return fail('handshake is too large')
     try {
