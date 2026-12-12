@@ -1,15 +1,25 @@
-# ScotchGambit route E test: official Minecraft 26.4 dedicated server on Oracle Cloud (ARM).
+# ScotchGambit on Oracle Cloud (ARM): the official Minecraft 26.4 server, plus (phase 2)
+# the browser route: HTTPS (Caddy) -> invite-only relay -> ViaProxy -> server.
 # The server JAR is downloaded by the container directly from Mojang on the VM. Nothing from
-# Mojang is stored in this repository.
+# Mojang is stored in this repository, and the relay serves no Mojang files.
+#
+# Phase 2 services only start when .env contains COMPOSE_PROFILES=web (update.sh sets it).
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   mc:
-    image: itzg/minecraft-server:latest   # multi-arch (ARM64 OK); pin a tag once the test works
+    image: itzg/minecraft-server:latest   # multi-arch (ARM64 OK)
     container_name: scotchgambit-mc
     restart: unless-stopped
     ports:
-      # Offline mode: never expose this publicly. Phase 1 desktop test only, and restrict
-      # port 25565 in Oracle's security list to YOUR OWN IP. Phase 2 removes this mapping;
-      # players then reach the server only through the ScotchGambit relay.
+      # Offline mode: never expose this publicly. Only for your own desktop Minecraft, with
+      # port 25565 in Oracle's security list limited to YOUR OWN IP (or deleted). Browser
+      # players do not use this port: they come in through the relay on 443.
       - "${MC_PUBLISH:-25565}:25565"
     environment:
       EULA: "${MC_EULA:-FALSE}"           # you must set TRUE yourself in .env after reading the EULA
@@ -17,19 +27,23 @@ services:
       VERSION: "26.4"
       ONLINE_MODE: "${MC_ONLINE_MODE:-FALSE}"  # FALSE: no Microsoft login; licences are checked manually
                                             # by the admin before access is granted (see README)
-      ENABLE_WHITELIST: "TRUE"
-      ENFORCE_WHITELIST: "TRUE"
+      ENABLE_WHITELIST: "${MC_ENABLE_WHITELIST:-TRUE}"
+      ENFORCE_WHITELIST: "${MC_ENABLE_WHITELIST:-TRUE}"
       WHITELIST: "${MC_WHITELIST:-}"      # comma-separated Minecraft usernames
       OPS: "${MC_OPS:-}"
       MEMORY: "${MC_MEMORY:-6G}"
+      MAX_PLAYERS: "${MC_MAX_PLAYERS:-20}"
       VIEW_DISTANCE: "8"
       SIMULATION_DISTANCE: "6"
       MOTD: "ScotchGambit test server"
       DIFFICULTY: "normal"
       TZ: "${TZ:-UTC}"
+      RCON_PASSWORD_FILE: /run/secrets/rcon_password
+    secrets: [rcon_password]
     volumes:
       - ./data:/data
     stop_grace_period: 60s
+    logging: *logging
 
   backup:
     image: itzg/mc-backup:latest
@@ -38,9 +52,76 @@ services:
     depends_on: [mc]
     environment:
       RCON_HOST: "mc"
+      RCON_PASSWORD_FILE: /run/secrets/rcon_password
       BACKUP_INTERVAL: "6h"
       PRUNE_BACKUPS_DAYS: "7"
       INITIAL_DELAY: "10m"
+      TZ: "${TZ:-UTC}"
+    secrets: [rcon_password]
     volumes:
       - ./data:/data:ro
       - ./backups:/backups
+    logging: *logging
+
+  # ---- phase 2: browser play ----
+  # viaproxy and relay are built on the VM from the folders next to this file (no "image:" name,
+  # so "docker compose pull" never fetches someone else's image instead).
+
+  viaproxy:
+    profiles: ["web"]
+    build: ./viaproxy
+    container_name: scotchgambit-viaproxy
+    restart: unless-stopped
+    depends_on: [mc]
+    # no "ports": only the relay can reach it, inside Docker's private network
+    logging: *logging
+
+  relay:
+    profiles: ["web"]
+    build: ./relay
+    container_name: scotchgambit-relay
+    restart: unless-stopped
+    depends_on: [viaproxy]
+    environment:
+      SITE_URL: "https://${SITE_HOST:-localhost}"
+      CLIENT_URL: "${CLIENT_URL:-https://mcraft.fun/}"
+      CLIENT_VERSION: "1.21.4"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      BACKEND_HOST: "viaproxy"
+      BACKEND_PORT: "25568"
+      TRUST_PROXY: "true"
+      RCON_HOST: "mc"
+      RCON_PORT: "25575"
+      RCON_PASSWORD_FILE: /run/secrets/rcon_password
+      MC_DATA_DIR: /mcdata
+      TZ: "${TZ:-UTC}"
+    secrets: [rcon_password]
+    volumes:
+      - ./relay-data:/data          # invited players (names + hashed invite codes)
+      - ./data:/mcdata              # only whitelist.json is changed, by the "sg" admin command
+    logging: *logging
+
+  caddy:
+    profiles: ["web"]
+    image: caddy:2
+    container_name: scotchgambit-caddy
+    restart: unless-stopped
+    depends_on: [relay]
+    ports:
+      - "80:80"     # Let's Encrypt check + redirect to HTTPS
+      - "443:443"   # the website and the game connection (wss://)
+    environment:
+      SITE_HOST: "${SITE_HOST:-localhost}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *logging
+
+secrets:
+  rcon_password:
+    file: ./secrets/rcon_password
+
+volumes:
+  caddy_data:
+  caddy_config:

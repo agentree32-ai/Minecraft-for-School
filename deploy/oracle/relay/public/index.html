@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ScotchGambit</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="card">
+    <h1>ScotchGambit</h1>
+
+    <section id="loading">
+      <p class="muted">Loading…</p>
+    </section>
+
+    <section id="signed-out" hidden>
+      <p>This is a private Minecraft server for invited players.</p>
+      <p>To play, open the personal invite link you got from the ScotchGambit admin. You only need to do that once on each computer.</p>
+    </section>
+
+    <section id="signed-in" hidden>
+      <p>Signed in as <strong id="player-name"></strong></p>
+      <button id="play" type="button" class="primary">Play Minecraft</button>
+      <p id="play-error" class="error" role="alert" hidden></p>
+      <ol class="steps">
+        <li>The game opens in this tab.</li>
+        <li>Click <strong>Connect</strong> if it does not join by itself.</li>
+        <li>To come back later, bookmark this page.</li>
+      </ol>
+      <p class="small">Not <span id="not-you"></span>? <button id="logout" type="button" class="link">Sign out</button></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>The game runs in the open-source <a href="https://github.com/zardoy/minecraft-web-client" rel="noopener noreferrer">minecraft-web-client</a> (mcraft.fun). The world, mobs and rules come from the official Minecraft Java 26.4 server.</p>
+    <p>Privacy: this site keeps your Minecraft name and one sign-in cookie. Nothing else.</p>
+    <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+  </footer>
+</body>
+</html>

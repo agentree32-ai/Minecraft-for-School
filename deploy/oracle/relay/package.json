@@ -1,0 +1,24 @@
+{
+  "name": "scotchgambit-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Invite-only WebSocket relay between a browser Minecraft client and the ScotchGambit server",
+  "license": "MIT",
+  "main": "src/server.js",
+  "bin": {
+    "sg": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "8.18.3"
+  },
+  "devDependencies": {
+    "minecraft-protocol": "^1.68.0"
+  }
+}
