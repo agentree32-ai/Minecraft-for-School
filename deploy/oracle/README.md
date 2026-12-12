@@ -417,14 +417,21 @@ These are run on the server, after logging in with `ssh` from PowerShell:
 ## Test status
 
 Tested before delivery, in a test environment rather than on Oracle:
-* **Relay:** 15 automated tests passed. They cover:
+* **Relay:** 19 automated tests passed. They cover:
   * sign-in, including a whole class on one network;
   * tickets;
   * forcing each player's name;
   * refusing wrong origins, missing tickets and other traffic;
-  * removing players.
+  * removing players;
+  * the website's own page scripts.
 
   A connection through the relay also reached a real Minecraft 26.4 server.
+* **Website pages:** checked in a real browser (Chromium):
+  * the invite link signs you in;
+  * **Play Minecraft** opens the game with the right settings;
+  * wrong and incomplete links, and signing out.
+
+  This check was added after the first version got stuck on "Loading…" (a missing semicolon), which is now fixed.
 * **Website front door:** the Caddy configuration was checked, and HTTPS on a bare IP address was tested with a local test certificate. This caught a bug that would have broken `https://<PUBLIC_IP>`; it is fixed.
 * **Containers:** the relay and ViaProxy containers build. The relay container ran with the same file permissions as on the server.
 

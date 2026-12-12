@@ -1,5 +1,5 @@
 'use strict'
-(async () => {
+;(async () => {
   const $ = id => document.getElementById(id)
 
   function show (id) {

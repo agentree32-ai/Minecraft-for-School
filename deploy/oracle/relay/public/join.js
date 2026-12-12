@@ -1,7 +1,7 @@
 'use strict'
 // The invite code is in the part of the link after "#", which browsers never send to any server.
 // It is posted once to /api/login, which sets a sign-in cookie; then the code is removed from the address bar.
-(async () => {
+;(async () => {
   const code = location.hash.slice(1)
   history.replaceState(null, '', '/join')
   const status = document.getElementById('status')
